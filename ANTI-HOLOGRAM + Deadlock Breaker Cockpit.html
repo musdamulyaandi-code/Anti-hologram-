@@ -1,0 +1,3051 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090d16" />
+  <title>ANTI-HOLOGRAM + Deadlock Breaker Cockpit</title>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & 100% OFFLINE EMBEDDED STYLES
+       ===================================================================== */
+    :root {
+      --bg-base: #090d16;
+      --bg-surface: #111827;
+      --bg-card: #161f33;
+      --bg-elevated: #1e293b;
+      --bg-input: #0b1120;
+      --border: #283548;
+      --border-strong: #3b4d68;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --blue: #38bdf8;
+      --blue-bg: rgba(56, 189, 248, 0.14);
+      --purple: #a78bfa;
+      --purple-bg: rgba(167, 139, 250, 0.14);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =====================================================================
+       STICKY HEADER & REALITY GUARD
+       ===================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 13, 22, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+
+    .topbar-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+
+    .brand-title {
+      font-weight: 900;
+      font-size: 15.5px;
+      letter-spacing: 0.04em;
+      color: var(--emerald);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .clock-box {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .live-clock {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      background: var(--bg-card);
+      padding: 4px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mode-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .mode-action {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .mode-think {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .guard-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-guard {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn-guard:active {
+      transform: scale(0.98);
+    }
+
+    .btn-audit {
+      background: var(--blue-bg);
+      color: var(--blue);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-stuck {
+      background: var(--red-bg);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    /* =====================================================================
+       CONTAINER & MAIN NAVIGATION TABS
+       ===================================================================== */
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 14px 14px 72px;
+    }
+
+    .main-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-surface);
+      padding: 5px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .main-tab {
+      min-height: 42px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .main-tab.active {
+      background: var(--emerald);
+      color: #042f2e;
+      font-weight: 800;
+    }
+
+    /* =====================================================================
+       CARDS, INPUTS & BUTTONS
+       ===================================================================== */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .phase-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="time"],
+    textarea,
+    select {
+      width: 100%;
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--emerald);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--emerald);
+      color: #042f2e;
+      border-color: var(--emerald);
+      font-weight: 800;
+    }
+
+    .btn-primary:hover {
+      background: var(--emerald-bright);
+    }
+
+    .btn-amber {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    .btn-danger {
+      background: var(--red-bg);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-danger-solid {
+      background: var(--red);
+      color: #ffffff;
+      border-color: var(--red);
+    }
+
+    .btn-blue {
+      background: var(--blue-bg);
+      color: var(--blue);
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    .btn-sm {
+      min-height: 32px;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .btn-full {
+      width: 100%;
+      min-height: 48px;
+      padding: 13px 16px;
+      font-size: 14.5px;
+    }
+
+    /* =====================================================================
+       WOOP SHIELD BANNER & QUICK CHIPS
+       ===================================================================== */
+    .woop-banner {
+      background: linear-gradient(135deg, rgba(167, 139, 250, 0.15), rgba(16, 185, 129, 0.1));
+      border: 1px solid rgba(167, 139, 250, 0.4);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    .woop-banner-title {
+      font-weight: 800;
+      color: var(--purple);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .quick-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .quick-chip:hover {
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    /* =====================================================================
+       DURATION SELECTOR & ACTIVE TIMER
+       ===================================================================== */
+    .duration-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 480px) {
+      .duration-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .dur-btn {
+      min-height: 42px;
+      padding: 9px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: center;
+      position: relative;
+    }
+
+    .dur-btn.selected {
+      background: var(--emerald);
+      color: #042f2e;
+      border-color: var(--emerald);
+      font-weight: 800;
+    }
+
+    .dur-btn.rec::after {
+      content: "★";
+      position: absolute;
+      top: 2px;
+      right: 5px;
+      font-size: 9px;
+      color: var(--amber);
+    }
+
+    .dur-btn.selected.rec::after {
+      color: #042f2e;
+    }
+
+    .timer-box {
+      text-align: center;
+      padding: 20px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      margin: 12px 0;
+    }
+
+    .timer-digits {
+      font-family: var(--font-mono);
+      font-size: 56px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--emerald);
+      line-height: 1.1;
+      margin: 8px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-digits.urgent {
+      color: var(--red);
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .wakelock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-top: 6px;
+    }
+
+    .wl-on {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .wl-off {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      cursor: pointer;
+    }
+
+    /* =====================================================================
+       PHASE 3 STATUS OPTIONS & COLLAPSIBLE PANELS
+       ===================================================================== */
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 5px;
+    }
+
+    .status-opt {
+      min-height: 42px;
+      padding: 10px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .status-opt.active-yes {
+      background: var(--emerald-bg);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    .status-opt.active-part {
+      background: var(--amber-bg);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .status-opt.active-no {
+      background: var(--red-bg);
+      border-color: var(--red);
+      color: #fca5a5;
+    }
+
+    details.opt-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+
+    details.opt-panel summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text-muted);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    details.opt-panel summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.opt-panel[open] summary {
+      color: var(--emerald);
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* =====================================================================
+       MODALS (AUDIT, DEADLOCK BREAKER, LOG DETAIL)
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.86);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      overflow-y: auto;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 800px;
+      margin: auto;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
+    }
+
+    .modal-sticky-head {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .modal-body {
+      padding: 16px;
+      max-height: 82vh;
+      overflow-y: auto;
+    }
+
+    .thinking-cap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--amber-bg);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--amber);
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+    }
+
+    .thinking-cap.expired {
+      background: var(--red-bg);
+      border-color: var(--red);
+      color: #fca5a5;
+    }
+
+    /* Deadlock Breaker Stages & Items */
+    .stage-block {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .stage-head {
+      padding: 12px 14px;
+      background: var(--bg-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .stage-title {
+      font-weight: 800;
+      font-size: 13.5px;
+      color: var(--emerald);
+    }
+
+    .stage-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .stage-content {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .q-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+    }
+
+    .q-item.has-answer {
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .q-title {
+      font-weight: 800;
+      font-size: 13.5px;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .q-text {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .q-meaning {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: rgba(148, 163, 184, 0.08);
+      padding: 6px 9px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .analogy-box {
+      font-size: 12.5px;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.11);
+      border-left: 3px solid var(--amber);
+      padding: 8px 10px;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 8px;
+    }
+
+    .q-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 7px;
+      flex-wrap: wrap;
+    }
+
+    /* =====================================================================
+       TAB 2: KPI STATS, ANTI-OVERLAP HOURLY TIMELINE & LOG CARDS
+       ===================================================================== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+    }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--emerald);
+    }
+
+    .stat-lbl {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .timeline-wrap {
+      position: relative;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow-x: hidden;
+      margin-top: 10px;
+    }
+
+    .timeline-hour-row {
+      height: 144px; /* 2.4px per minute so short sessions have generous vertical breathing room */
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.16);
+      display: flex;
+      position: relative;
+    }
+
+    .timeline-hour-label {
+      width: 54px;
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-dim);
+      padding: 6px 8px;
+      border-right: 1px solid var(--border);
+      background: rgba(17, 24, 39, 0.65);
+    }
+
+    .timeline-events-layer {
+      position: absolute;
+      top: 0;
+      left: 58px;
+      right: 6px;
+      bottom: 0;
+      pointer-events: none;
+    }
+
+    .tl-block {
+      position: absolute;
+      pointer-events: auto;
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      line-height: 1.3;
+      overflow: hidden;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      transition: transform 0.1s ease;
+    }
+
+    .tl-block:hover {
+      z-index: 25 !important;
+      transform: scale(1.01);
+    }
+
+    .tl-yes {
+      background: rgba(6, 78, 59, 0.94);
+      border-left: 4px solid var(--emerald);
+      color: #ecfdf5;
+    }
+
+    .tl-part {
+      background: rgba(120, 53, 15, 0.94);
+      border-left: 4px solid var(--amber);
+      color: #fffbeb;
+    }
+
+    .tl-no {
+      background: rgba(127, 29, 29, 0.94);
+      border-left: 4px solid var(--red);
+      color: #fef2f2;
+    }
+
+    .tl-time {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+
+    .tl-title {
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .log-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .log-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .badge-status {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .bs-yes {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+    }
+
+    .bs-part {
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    .bs-no {
+      background: var(--red-bg);
+      color: #fca5a5;
+    }
+
+    /* =====================================================================
+       TOAST NOTIFICATION
+       ===================================================================== */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: var(--emerald);
+      color: #042f2e;
+      font-weight: 800;
+      font-size: 13.5px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+      z-index: 200;
+      opacity: 0;
+      transition: all 0.25s ease;
+      pointer-events: none;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================================================================
+       1. HEADER & REALITY GUARD PERMANEN (STICKY TOPBAR)
+       =================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span class="brand-title">ANTI-HOLOGRAM</span>
+          <span class="brand-sub">+ Deadlock Breaker</span>
+        </div>
+        <div class="clock-box">
+          <span id="liveClock" class="live-clock">--:--:--</span>
+          <span id="scheduleModePill" class="mode-pill mode-action">🔥 MODE REAL ACTION (NO SISTEM)</span>
+        </div>
+      </div>
+      <div class="guard-actions">
+        <button type="button" class="btn-guard btn-audit" onclick="openAuditModal()">
+          🔍 Audit: Nyata vs Palsu
+        </button>
+        <button type="button" class="btn-guard btn-stuck" onclick="openDeadlockModal('quick')">
+          🆘 Buntu / Macet / Berat
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ===================================================================
+         2. NAVIGASI UTAMA (2 TAB)
+         =================================================================== -->
+    <nav class="main-tabs" aria-label="Navigasi Utama">
+      <button type="button" id="tabBtnExec" class="main-tab active" onclick="switchMainTab('exec')">
+        🎯 Eksekusi &amp; Timer (3 Fase)
+      </button>
+      <button type="button" id="tabBtnLog" class="main-tab" onclick="switchMainTab('log')">
+        📅 Time Log &amp; Laporan Harian
+      </button>
+    </nav>
+
+    <!-- ===================================================================
+         3. TAB 1 — KOKPIT EKSEKUSI & TIMER 3 FASE BERULANG
+         =================================================================== -->
+    <section id="viewExec">
+      <!-- Banner Perisai WOOP Aktif -->
+      <div id="woopActiveBanner" class="woop-banner hidden">
+        <div class="woop-banner-title">
+          <span>🛡️ Perisai WOOP Aktif</span>
+          <button type="button" class="btn btn-sm" style="min-height:26px;padding:2px 8px;font-size:11px;" onclick="openDeadlockModal('deep')">
+            Ubah Perisai
+          </button>
+        </div>
+        <div id="woopBannerText" style="color:#e2e8f0;"></div>
+      </div>
+
+      <!-- TAHAP 1/3: KOMITMEN NYATA -->
+      <div id="phase1Card" class="card">
+        <div class="card-header">
+          <span class="phase-badge">Tahap 1 / 3 • Komitmen Nyata</span>
+          <button type="button" class="btn btn-sm" onclick="testBellAudio()">🔊 Tes Suara Alarm</button>
+        </div>
+        <h2 class="card-title" style="margin-bottom:12px;">Apa 1 aksi konkret yang akan dikerjakan sekarang?</h2>
+
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div>
+            <label class="field-label" for="inputDate">Tanggal Sesi</label>
+            <input type="date" id="inputDate" />
+          </div>
+          <div>
+            <label class="field-label" for="inputStartTime">
+              Jam Mulai
+              <button type="button" class="btn btn-sm" style="min-height:24px;padding:1px 7px;font-size:11px;margin-left:4px;" onclick="syncNowInputs()">
+                🔄 Sekarang
+              </button>
+            </label>
+            <input type="time" id="inputStartTime" />
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label class="field-label" for="inputTargetABC">Target ABC (Spesifik &amp; Bisa Dibuktikan)</label>
+          <input type="text" id="inputTargetABC" placeholder="Contoh: Input 15 transaksi pertama ke tabel rekap tanpa merapikan font" />
+          <div id="deadlockQuickChips" class="chip-row"></div>
+        </div>
+
+        <details class="opt-panel" style="margin-bottom:12px;">
+          <summary>
+            <span>⚙️ Indikator Tambahan (Opsional — Kriteria Selesai &amp; Batas)</span>
+            <span>▼</span>
+          </summary>
+          <div style="display:flex;flex-direction:column;gap:9px;">
+            <div>
+              <label class="field-label" for="inputDoneCriteria">Tanda "Cukup Selesai" Blok Ini (Opsional)</label>
+              <input type="text" id="inputDoneCriteria" placeholder="Contoh: Minimal 10 baris terisi angka dan dicek ulang" />
+            </div>
+            <div>
+              <label class="field-label" for="inputNotToDo">Jangan Dikerjakan Dulu / Anti-Perfeksionis (Opsional)</label>
+              <input type="text" id="inputNotToDo" placeholder="Contoh: Jangan buka media sosial atau ubah warna tabel" />
+            </div>
+          </div>
+        </details>
+
+        <div style="margin-bottom:14px;">
+          <label class="field-label">Pilih Durasi Timer Fokus (★ = Rekomendasi Anti-Macet)</label>
+          <div class="duration-grid" id="durationGrid">
+            <button type="button" class="dur-btn" data-min="10" onclick="selectDuration(10)">10 mnt</button>
+            <button type="button" class="dur-btn rec selected" data-min="20" onclick="selectDuration(20)">20 mnt</button>
+            <button type="button" class="dur-btn" data-min="30" onclick="selectDuration(30)">30 mnt</button>
+            <button type="button" class="dur-btn" data-min="40" onclick="selectDuration(40)">40 mnt</button>
+            <button type="button" class="dur-btn" data-min="50" onclick="selectDuration(50)">50 mnt</button>
+            <button type="button" class="dur-btn" data-min="60" onclick="selectDuration(60)">60 mnt</button>
+            <button type="button" class="dur-btn" data-min="70" onclick="selectDuration(70)">70 mnt</button>
+            <button type="button" class="dur-btn" data-min="80" onclick="selectDuration(80)">80 mnt</button>
+            <button type="button" class="dur-btn" data-min="90" onclick="selectDuration(90)">90 mnt</button>
+            <button type="button" class="dur-btn" style="border-color:rgba(56,189,248,0.45);color:var(--blue);" onclick="startTimerSession(5 / 60)">⚡ Demo 5d</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-full" onclick="startTimerSession()">
+          🚀 MULAI EKSEKUSI NYATA SEKARANG
+        </button>
+      </div>
+
+      <!-- TAHAP 2/3: FOKUS BERJALAN -->
+      <div id="phase2Card" class="card hidden">
+        <div class="card-header">
+          <span class="phase-badge" style="background:var(--amber-bg);color:var(--amber);border-color:rgba(245,158,11,0.4);">
+            Tahap 2 / 3 • Fokus Berjalan
+          </span>
+          <span id="activeWindowBadge" style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted);">--:-- → --:--</span>
+        </div>
+
+        <div style="background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px;margin-bottom:10px;">
+          <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;">Target ABC Saat Ini:</div>
+          <div id="activeTargetDisplay" style="font-size:16px;font-weight:800;color:var(--text-main);margin-top:2px;">-</div>
+          <div id="activeOptionalDisplay" style="font-size:12px;color:var(--emerald);margin-top:5px;"></div>
+        </div>
+
+        <div class="timer-box">
+          <div style="font-size:12px;color:var(--text-muted);font-weight:700;">SISA WAKTU EKSEKUSI</div>
+          <div id="timerCountdown" class="timer-digits">20:00</div>
+          <div id="wakeLockStatus" class="wakelock-pill wl-off" onclick="requestWakeLock()">
+            ⚠️ Aktifkan Layar Anti-Tidur
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button type="button" class="btn btn-blue" onclick="downloadIcsAlarm()">
+            🔔 Pasang Alarm HP (.ics)
+          </button>
+          <button type="button" class="btn" onclick="copyFinishTime()">
+            📋 Copy Jam Selesai
+          </button>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button type="button" class="btn btn-danger" onclick="openDeadlockModal('quick')">
+            🆘 Macet di Tengah Jalan
+          </button>
+          <button type="button" class="btn btn-primary" onclick="finishTimerEarly()">
+            ✅ Selesai Lebih Awal (Lapor)
+          </button>
+        </div>
+
+        <button type="button" id="cancelTimerBtn" class="btn btn-sm" style="width:100%;color:var(--text-muted);" onclick="cancelActiveTimer()">
+          Batalkan / Reset Timer
+        </button>
+      </div>
+
+      <!-- TAHAP 3/3: LAPORAN KEJUJURAN -->
+      <div id="phase3Card" class="card hidden">
+        <div class="card-header">
+          <span class="phase-badge" style="background:var(--red-bg);color:#fca5a5;border-color:rgba(239,68,68,0.4);">
+            Tahap 3 / 3 • Laporan Kejujuran
+          </span>
+          <button type="button" class="btn btn-sm" onclick="stopAlarmSound()">🔕 Matikan Bunyi</button>
+        </div>
+        <h2 class="card-title" style="margin-bottom:4px;">Waktu Habis! Laporkan Realita Sesi Ini</h2>
+        <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">
+          Target tadi: <strong id="reportTargetRef" style="color:var(--text-main);">-</strong>
+        </p>
+
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div>
+            <label class="field-label" for="reportEndTime">Jam Selesai Aktual</label>
+            <input type="time" id="reportEndTime" />
+          </div>
+          <div>
+            <label class="field-label">1. Benar-benar melakukan ABC?</label>
+            <div class="status-grid">
+              <div id="optYes" class="status-opt active-yes" onclick="setReportStatus('Ya')">✅ Ya</div>
+              <div id="optPart" class="status-opt" onclick="setReportStatus('Sebagian')">🌓 Sebagian</div>
+              <div id="optNo" class="status-opt" onclick="setReportStatus('Tidak')">❌ Tidak</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label class="field-label" for="reportResult">2. Bagaimana hasilnya? (Output nyata apa yang tercipta?)</label>
+          <textarea id="reportResult" rows="2" placeholder="Contoh: Berhasil input 14 baris transaksi dan ketemu 1 nota yang nominalnya selisih"></textarea>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label class="field-label" for="reportWhy">3. Kenapa hasilnya begitu?</label>
+          <textarea id="reportWhy" rows="2" placeholder="Contoh: HP ditaruh jauh dan langsung kerjakan data yang paling jelas dulu tanpa ubah format"></textarea>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label class="field-label" for="reportNext">4. Apa langkah selanjutnya? (Otomatis jadi Target ABC berikutnya)</label>
+          <input type="text" id="reportNext" placeholder="Contoh: Input 10 baris sisa nota dan cek total penjumlahan" />
+        </div>
+
+        <details class="opt-panel" style="margin-bottom:14px;">
+          <summary>
+            <span>🔍 Rapid Review / Quality Check (Opsional — Jika Tugas Mendekati Final)</span>
+            <span>▼</span>
+          </summary>
+          <div style="display:flex;flex-direction:column;gap:9px;font-size:13px;">
+            <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
+              <input type="checkbox" id="rrReader" style="margin-top:3px;width:16px;height:16px;accent-color:var(--emerald);" />
+              <span><strong>Uji Kacamata Pembaca:</strong> Bagian utama sudah jelas dan tidak membingungkan pemeriksa.</span>
+            </label>
+            <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
+              <input type="checkbox" id="rrRisk" style="margin-top:3px;width:16px;height:16px;accent-color:var(--emerald);" />
+              <span><strong>Uji Celah &amp; Risiko:</strong> Angka, format file, dan kelengkapan wajib sudah dicek ulang.</span>
+            </label>
+            <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
+              <input type="checkbox" id="rrShip" style="margin-top:3px;width:16px;height:16px;accent-color:var(--emerald);" />
+              <span><strong>Titik Henti Final (Ship &amp; Lock):</strong> Siap dikunci/dikirim tanpa diutak-atik lagi.</span>
+            </label>
+          </div>
+        </details>
+
+        <button type="button" class="btn btn-primary btn-full" style="margin-bottom:8px;" onclick="saveSessionReport(true)">
+          💾 Simpan ke Time Log &amp; Lanjutkan 🔄
+        </button>
+        <button type="button" class="btn btn-full" style="min-height:42px;padding:10px;font-size:13px;" onclick="saveSessionReport(false)">
+          Simpan ke Time Log Saja
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         6. TAB 2 — TIME LOG & LAPORAN HARIAN
+         =================================================================== -->
+    <section id="viewLog" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📅 Rekap &amp; Time Log Harian</h2>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" onclick="shiftLogDate(-1)" aria-label="Hari sebelumnya">◀</button>
+            <input type="date" id="logDateFilter" style="width:auto;padding:5px 9px;" onchange="renderLogView()" />
+            <button type="button" class="btn btn-sm" onclick="shiftLogDate(1)" aria-label="Hari berikutnya">▶</button>
+            <button type="button" class="btn btn-sm btn-blue" onclick="resetLogDateToday()">Hari Ini</button>
+          </div>
+        </div>
+
+        <!-- 4 Kartu Statistik KPI -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div id="statSessions" class="stat-val">0</div>
+            <div class="stat-lbl">Total Blok Sesi</div>
+          </div>
+          <div class="stat-card">
+            <div id="statMinutes" class="stat-val">0 mnt</div>
+            <div class="stat-lbl">Durasi Fokus</div>
+          </div>
+          <div class="stat-card">
+            <div id="statDoneRate" class="stat-val">0%</div>
+            <div class="stat-lbl">Tuntas (Ya)</div>
+          </div>
+          <div class="stat-card">
+            <div id="statActiveRate" class="stat-val">0%</div>
+            <div class="stat-lbl">Eksekusi Nyata (Ya+Sebagian)</div>
+          </div>
+        </div>
+
+        <!-- Copy Laporan Harian + Export/Import JSON -->
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+          <button type="button" class="btn btn-primary" style="flex:1;min-width:220px;" onclick="copyDailyReport()">
+            📋 Copy Laporan Hari Ini (Siap Kirim)
+          </button>
+          <button type="button" class="btn btn-sm" onclick="exportBackupJson()">⬇️ Export JSON</button>
+          <button type="button" class="btn btn-sm" onclick="document.getElementById('importFileInput').click()">⬆️ Import JSON</button>
+          <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importBackupJson(event)" />
+        </div>
+
+        <!-- 3 Sub-tampilan Switcher -->
+        <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+          <button type="button" id="subBtnList" class="btn btn-sm btn-primary" onclick="switchLogSubView('list')">
+            📋 Daftar Rincian Log
+          </button>
+          <button type="button" id="subBtnTimeline" class="btn btn-sm" onclick="switchLogSubView('timeline')">
+            📊 Kalender Per Jam (Anti-Tumpuk)
+          </button>
+          <button type="button" id="subBtnTodos" class="btn btn-sm" onclick="switchLogSubView('todos')">
+            📌 Rencana / Deadline Mendatang
+          </button>
+        </div>
+
+        <!-- SUBVIEW A: DAFTAR RINCIAN LOG -->
+        <div id="logSubList">
+          <div id="dailyLogListContainer"></div>
+        </div>
+
+        <!-- SUBVIEW B: KALENDER PER JAM (ANTI-TUMPUK) -->
+        <div id="logSubTimeline" class="hidden">
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">
+            Skala 144px/jam (05:00–23:00) dengan pembagian kolom otomatis agar sesi singkat berurutan tidak saling bertumpuk. Ketuk blok untuk edit/detail.
+          </p>
+          <div id="earlyMorningBox" class="hidden" style="margin-bottom:8px;"></div>
+          <div id="hourlyTimelineContainer" class="timeline-wrap"></div>
+        </div>
+
+        <!-- SUBVIEW C: RENCANA / DEADLINE MENDATANG -->
+        <div id="logSubTodos" class="hidden">
+          <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px;margin-bottom:12px;">
+            <div style="font-weight:800;font-size:13px;margin-bottom:8px;">+ Tambah Rencana / Checkpoint Mendatang</div>
+            <div class="grid-2" style="margin-bottom:8px;">
+              <input type="date" id="todoDateInput" />
+              <input type="time" id="todoTimeInput" value="15:00" />
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="text" id="todoTextInput" style="flex:1;min-width:200px;" placeholder="Contoh: Finishing akhir & serahkan berkas sebelum tenggat" />
+              <button type="button" class="btn btn-primary" onclick="addScheduledTodo()">Tambah</button>
+            </div>
+          </div>
+          <div id="todoListContainer"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================
+       4. MODAL 1 — AUDIT: AKSI NYATA VS AKSI PALSU
+       =================================================================== -->
+  <div id="auditModal" class="modal-backdrop" onclick="if(event.target===this) closeAuditModal()">
+    <div class="modal-box" style="max-width:540px;">
+      <div class="modal-sticky-head">
+        <div style="font-weight:800;font-size:15px;color:var(--blue);">🔍 Audit: Aksi Nyata vs Aksi Palsu</div>
+        <button type="button" class="btn btn-sm" onclick="closeAuditModal()">✕ Tutup</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">
+          Jawab jujur dalam 10 detik: aktivitas yang sedang kamu lakukan sekarang menghasilkan output fisik atau cuma pelarian yang terasa sibuk?
+        </p>
+
+        <div class="q-item" style="margin-bottom:10px;">
+          <div class="q-title">Apakah aktivitas ini menghasilkan benda/output nyata hari ini?</div>
+          <div class="q-meaning">
+            Contoh nyata: angka terinput, paragraf tertulis, pesan konfirmasi terkirim. Contoh palsu: ubah warna tabel, bongkar template, mikir konsep tanpa ngetik.
+          </div>
+          <div class="grid-2">
+            <button type="button" class="btn btn-primary btn-sm" onclick="setAuditVerdict('real')">✅ Ya, Ada Output Fisik</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="setAuditVerdict('fake')">⚠️ Cuma Persiapan / Sistem</button>
+          </div>
+        </div>
+
+        <div id="auditVerdictBox" class="hidden" style="padding:12px;border-radius:var(--radius-md);margin-bottom:12px;font-size:13px;"></div>
+
+        <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" onclick="closeAuditModal()">Kembali Kerja</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="closeAuditModal(); openDeadlockModal('quick');">
+            🆘 Ganti Langkah via Pemecah Kebuntuan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       5. MODAL 2 — PEMECAH KEBUNTUAN (MODE KILAT + TAHAP 1–4 OPSIONAL)
+       =================================================================== -->
+  <div id="deadlockModal" class="modal-backdrop" onclick="if(event.target===this) closeDeadlockModal()">
+    <div class="modal-box">
+      <div class="modal-sticky-head">
+        <div>
+          <div style="font-weight:800;font-size:15px;color:#fca5a5;">🆘 Pemecah Kebuntuan (Semua Indikator 100% Opsional)</div>
+          <div style="font-size:11.5px;color:var(--text-muted);">Isi bagian yang perlu saja, lalu ambil 1 aksi kecil ke timer.</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <div id="thinkingCapBadge" class="thinking-cap" title="Batas waktu mikir taktis 10 menit">
+            ⏱️ Mikir: <span id="thinkingCapTimer">10:00</span>
+          </div>
+          <button type="button" class="btn btn-sm" onclick="resetThinkingCap()" title="Reset timer mikir 10 menit">🔄</button>
+          <button type="button" class="btn btn-sm" onclick="closeDeadlockModal()">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <!-- Sub-Tab Switcher inside Deadlock Modal -->
+        <div class="main-tabs" style="margin-bottom:12px;">
+          <button type="button" id="dlTabQuick" class="main-tab active" onclick="switchDeadlockTab('quick')">
+            ⚡ Mode Kilat (Triage 2 Pertanyaan)
+          </button>
+          <button type="button" id="dlTabDeep" class="main-tab" onclick="switchDeadlockTab('deep')">
+            🧭 Mode Bedah Dalam (Tahap 1–4 Lengkap)
+          </button>
+        </div>
+
+        <!-- SUBMODE A: MODE KILAT (TRIAGE 2 PERTANYAAN) -->
+        <div id="dlViewQuick">
+          <div class="q-item" style="margin-bottom:12px;">
+            <div class="q-title">1. Apa yang bikin buntu / macet / berat sekarang?</div>
+            <div class="q-meaning">Tulis apa adanya dalam 1 kalimat (misal: data berantakan, takut salah, ngantuk, atau menunggu balasan).</div>
+            <textarea id="quickBlockerInput" rows="2" placeholder="Tulis sumber macetmu di sini..."></textarea>
+          </div>
+
+          <div class="q-item" style="margin-bottom:12px;">
+            <div class="q-title">2. Apakah tugas ini memang penting dikerjakan sekarang?</div>
+            <div class="grid-2" style="margin-top:8px;">
+              <button type="button" id="btnImpYes" class="btn btn-primary" onclick="setQuickImportance(true)">
+                ✅ IYA, Penting Sekarang
+              </button>
+              <button type="button" id="btnImpNo" class="btn btn-amber" onclick="setQuickImportance(false)">
+                ⏸️ TIDAK, Bisa Ditunda
+              </button>
+            </div>
+          </div>
+
+          <div id="quickBranchYes" class="q-item hidden" style="border-color:var(--emerald);margin-bottom:12px;">
+            <div class="q-title" style="color:var(--emerald);">👉 Apa hal TERMUDAH &amp; TERKECIL (5–15 menit) yang bisa dilakukan sekarang?</div>
+            <div class="q-meaning">Turunkan standar sampai mustahil ditolak otak (cukup 1 gerakan fisik pertama, salah pun gak masalah).</div>
+            <input type="text" id="quickEasiestInput" placeholder="Contoh: Buka file dan kumpulkan semua bukti ke 1 folder selama 15 menit" />
+            <button type="button" class="btn btn-primary btn-full" style="margin-top:10px;" onclick="applyQuickToTimer('yes')">
+              🎯 Jadikan Target ABC &amp; Tutup Modal
+            </button>
+          </div>
+
+          <div id="quickBranchNo" class="q-item hidden" style="border-color:var(--amber);margin-bottom:12px;">
+            <div class="q-title" style="color:var(--amber);">👉 Kalau ini bisa ditunda, apa AKSI NYATA PENGGANTI yang lebih penting sekarang?</div>
+            <input type="text" id="quickNextRealInput" placeholder="Contoh: Kerjakan draf utama yang tenggatnya besok pagi" />
+            <button type="button" class="btn btn-primary btn-full" style="margin-top:10px;" onclick="applyQuickToTimer('no')">
+              🎯 Jadikan Target ABC &amp; Tutup Modal
+            </button>
+          </div>
+        </div>
+
+        <!-- SUBMODE B: MODE BEDAH DALAM (TAHAP 1–4 LENGKAP & OPSIONAL) -->
+        <div id="dlViewDeep" class="hidden">
+          <!-- Multi-Session Manager Bar (No prompt()/confirm()) -->
+          <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);padding:10px 12px;margin-bottom:12px;">
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+              <select id="dlSessionSelect" style="flex:1;min-width:170px;" onchange="selectDeadlockSession(this.value)" aria-label="Pilih sesi kebuntuan"></select>
+              <button type="button" class="btn btn-sm btn-primary" onclick="openInlineSessionInput('new')">+ Sesi Baru</button>
+              <button type="button" class="btn btn-sm" onclick="openInlineSessionInput('rename')">✏️ Judul</button>
+              <button type="button" id="btnDeleteDlSession" class="btn btn-sm btn-danger" onclick="deleteDeadlockSession()">🗑️</button>
+            </div>
+
+            <!-- Inline Create/Rename Session Input Bar -->
+            <div id="inlineSessionBar" class="hidden" style="display:flex;gap:6px;margin-bottom:8px;">
+              <input type="text" id="inlineSessionInput" placeholder="Nama topik kebuntuan..." onkeydown="if(event.key==='Enter'){event.preventDefault();confirmInlineSessionInput();}" />
+              <button type="button" class="btn btn-sm btn-primary" onclick="confirmInlineSessionInput()">Simpan</button>
+              <button type="button" class="btn btn-sm" onclick="closeInlineSessionInput()">Batal</button>
+            </div>
+
+            <!-- Filter Pills & Progress Counter -->
+            <div style="display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" id="filterCoreBtn" class="btn btn-sm btn-primary" onclick="setDeadlockFilter('core')">⚡ Mode Inti (7 Kunci)</button>
+                <button type="button" id="filterAllBtn" class="btn btn-sm" onclick="setDeadlockFilter('all')">📚 Semua Pertanyaan (23)</button>
+                <button type="button" id="filterFilledBtn" class="btn btn-sm" onclick="setDeadlockFilter('filled')">✅ Sudah Diisi</button>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <span id="dlFilledCounter" style="font-size:12px;color:var(--emerald);font-weight:800;">0/23 terisi</span>
+                <button type="button" class="btn btn-sm btn-amber" onclick="toggleAllAnalogies()">💡 Analogi</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Stage 1-4 Container -->
+          <div id="deadlockStagesContainer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 3 — EDIT / DETAIL LOG SESI
+       =================================================================== -->
+  <div id="logDetailModal" class="modal-backdrop" onclick="if(event.target===this) closeLogDetailModal()">
+    <div class="modal-box" style="max-width:540px;">
+      <div class="modal-sticky-head">
+        <div style="font-weight:800;font-size:15px;color:var(--emerald);">Detail &amp; Edit Sesi Time Log</div>
+        <button type="button" class="btn btn-sm" onclick="closeLogDetailModal()">✕ Tutup</button>
+      </div>
+      <div class="modal-body" id="logDetailBody"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast">Tersimpan!</div>
+
+  <script>
+    /* =====================================================================
+       1. BANK PERTANYAAN PEMECAH KEBUNTUAN (TAHAP 1–4 LENGKAP & OPSIONAL)
+       ===================================================================== */
+    const DEADLOCK_STAGES = [
+      {
+        id: "stage1",
+        title: "TAHAP 1: FOG BREAKER (Membuka Kebuntuan dari 0% → 10%)",
+        subtitle: "Buang rasa kewalahan, petakan lubang info, dan temukan 1 pintu masuk fisik.",
+        items: [
+          {
+            id: "s1_triage",
+            core: true,
+            title: "1. Diagnosis Sumber Buntu & Cek Prioritas (Triage)",
+            question: "Apa penyebab utama saya macet sekarang (takut salah/perfeksionis, bingung mulai dari mana, menunggu orang lain, atau lelah fisik)—dan apakah tugas ini memang penting dikerjakan sekarang?",
+            meaning: "Memastikan kita tidak membuang energi memecahkan masalah yang sebenarnya bisa ditunda atau sumber macetnya hanya karena kelelahan.",
+            analogy: "Macet karena nota tercecer dan takut salah hitung di awal. Tugas ini wajib beres minggu ini karena menjadi syarat pencairan dana berikutnya."
+          },
+          {
+            id: "s1_done",
+            core: true,
+            title: "2. Wujud Akhir (The 'Done' Snapshot)",
+            question: "Jika pekerjaan ini tiba-tiba sudah selesai di atas meja besok pagi, seperti apa wujud fisiknya (format file apa, berapa bagian, berisi apa saja, atau keputusan apa yang dihasilkan)?",
+            meaning: "Memberi gambaran bentuk akhir yang konkret supaya otak tidak membayangkan tugas ini sebagai 'raksasa tanpa batas'.",
+            analogy: "1 berkas laporan PDF/cetak lengkap berisi: tabel rekap pemasukan-pengeluaran, lampiran bukti transaksi urut tanggal, dan lembar pengesahan."
+          },
+          {
+            id: "s1_naive",
+            core: false,
+            title: "3. Identifikasi Ketidaktahuan (The Naive Question)",
+            question: "Jika saya harus menjelaskan kebingungan saya kepada seseorang yang ahli dalam 2 kalimat, bagian mana persisnya yang belum saya kuasai: caranya, datanya, atau aturannya?",
+            meaning: "Memisahkan rasa 'saya tidak bisa semuanya' menjadi lubang informasi yang spesifik.",
+            analogy: "Yang belum lengkap adalah datanya (sebagian nota masih terpisah) dan aturannya (perlu memastikan apakah pajak transaksi dipisah kolomnya atau digabung)."
+          },
+          {
+            id: "s1_ref",
+            core: false,
+            title: "4. Referensi Awal (The Reference Hunt)",
+            question: "Siapa orang terdekat, dokumen lama, template, atau contoh di internet/AI yang sudah pernah melakukan hal mirip ini—dan 1 pertanyaan spesifik apa yang bisa saya ajukan sekarang?",
+            meaning: "Menghindari menciptakan roda dari nol; cukup meniru pola yang sudah terbukti jalan.",
+            analogy: "Membuka arsip laporan periode lalu sebagai acuan susunan tabel, lalu kirim 1 pesan ke bendahara: 'Format laporan periode ini apakah sama dengan bulan lalu, dan bagian mana yang sering direvisi?'"
+          },
+          {
+            id: "s1_assume",
+            core: false,
+            title: "5. Asumsi Kerja Sementara (Working Assumption)",
+            question: "Sambil menunggu balasan orang lain atau data yang belum lengkap, asumsi sementara apa yang bisa saya pakai supaya pekerjaan ini tetap bisa jalan duluan?",
+            meaning: "Memutus kebiasaan menjadikan 'menunggu konfirmasi' sebagai alasan berhenti total.",
+            analogy: "Sambil menunggu balasan soal format kolom pajak, saya input dulu seluruh nominal bruto menggunakan template periode lalu."
+          },
+          {
+            id: "s1_inversion",
+            core: false,
+            title: "6. Pencegahan Kegagalan Fatal (Inversion)",
+            question: "Kalau proyek/tugas ini gagal total atau ditolak di akhir nanti, kira-kira apa 1 kesalahan paling fatal yang saya lewatkan di awal?",
+            meaning: "Menyalakan radar bahaya sejak awal agar tidak terjebak sibuk pada hal sepele.",
+            analogy: "Menunda mencocokkan total nota dengan saldo rekening sampai hari terakhir—sehingga kalau ada selisih angka, tidak ada waktu melacak nota yang hilang."
+          },
+          {
+            id: "s1_15min",
+            core: true,
+            actionable: true,
+            title: "7. Aksi 15 Menit Pertama (Zero-Skill Action)",
+            question: "Tanpa perlu pintar atau paham seluruh proyek ini dulu, gerakan fisik paling bodoh dan paling ringan apa yang bisa saya lakukan dalam 15 menit ke depan untuk mengumpulkan 1 kepingan bahan?",
+            meaning: "Menurunkan standar mulai sampai ke titik yang mustahil ditolak oleh otak.",
+            analogy: "Membuka file template laporan lama dan mengumpulkan semua nota/kuitansi dari tas, map, dan laci ke dalam satu tumpukan di atas meja selama 15 menit."
+          }
+        ]
+      },
+      {
+        id: "stage2",
+        title: "TAHAP 2: STRETCH SMART (Mengunci Target, Prioritas & Cara Kerja)",
+        subtitle: "Susun aturan main realistis sesuai energi, lengkap dengan batas anti-perfeksionis.",
+        items: [
+          {
+            id: "s2_stretch_best",
+            core: false,
+            title: "2.1A STRETCH — Dampak Terbaik & Efek Domino",
+            question: "Apa hasil terbaik yang bisa dicapai, dan kelegaan/kemajuan nyata apa yang langsung terasa hari ini jika kebuntuan ini ditembus?",
+            meaning: "Melihat dampak berantai dari satu terobosan kecil hari ini.",
+            analogy: "Kekurangan bukti langsung ketahuan hari ini, sehingga sisa hari berikutnya tinggal melengkapi kekurangan tanpa menebak-nebak."
+          },
+          {
+            id: "s2_stretch_mini",
+            core: true,
+            actionable: true,
+            title: "2.1B STRETCH — Versi Mini (Mode Energi Rendah)",
+            question: "Apa 'versi mini' paling masuk akal dari tugas ini bila energi atau fokus sedang terbatas namun tetap ingin maju?",
+            meaning: "Menjaga momentum tetap hidup saat badan lelah atau otak berat.",
+            analogy: "Cukup menyortir nota berdasarkan tanggal dan mengisi 10 baris pertama di tabel rekap dalam 1 blok 20 menit."
+          },
+          {
+            id: "s2_stretch_limit",
+            core: false,
+            title: "2.1C STRETCH — Batas 'Cukup Baik' (Anti-Perfeksionisme)",
+            question: "Di titik mana saya wajib berhenti memoles agar tidak terjebak sibuk merapikan hal sepele (font, warna, tata letak)?",
+            meaning: "Memasang rem darurat agar persiapan/estetika tidak memakan waktu eksekusi inti.",
+            analogy: "Asal angka klop, keterangan jelas, dan format sesuai template standar—tidak perlu mendesain ulang tabel dari nol."
+          },
+          {
+            id: "s2_spec_pareto",
+            core: true,
+            title: "2.2A SPECIFIC — Objek Fisik & Hukum Pareto 80/20",
+            question: "Benda/bagian konkret apa yang harus jadi hari ini, dan bagian 20% mana yang menentukan 80% keberhasilan hasil akhir?",
+            meaning: "Memusatkan tenaga hanya pada bagian yang paling menentukan keabsahan hasil.",
+            analogy: "Ketepatan penjumlahan tabel rekap utama dan kelengkapan bukti pembayaran—karena dua hal itu yang pertama kali diperiksa."
+          },
+          {
+            id: "s2_spec_nottodo",
+            core: false,
+            actionable: true,
+            title: "2.2B SPECIFIC — Daftar 'Jangan Dikerjakan' & Pintu Masuk 5 Menit",
+            question: "Aktivitas apa yang terlihat produktif tapi haram disentuh sebelum inti beres—dan apa langkah terkecil 5 menit pertama?",
+            meaning: "Memblokir jebakan 'aksi palsu' dan membuka pintu masuk mikro.",
+            analogy: "Haram edit cover sebelum angka klop. Pintu masuk 5 menit: buka file spreadsheet dan ketik 4 judul kolom (Tanggal, Uraian, Nominal, Status)."
+          },
+          {
+            id: "s2_meas",
+            core: false,
+            title: "2.3 MEASURABLE — Definisi 'Cukup Selesai' & Target Blok",
+            question: "Bagaimana tanda pasti sesi hari ini sah disebut selesai (misal: berapa item/halaman atau berapa blok 20 menit) dan jejak kemajuan parsialnya?",
+            meaning: "Mengukur kemajuan berdasarkan output nyata, bukan perasaan.",
+            analogy: "Menjalankan 3 blok x 20 menit; minimal 15 dari 25 transaksi terinput dan bagian yang kurang bukti ditandai kuning."
+          },
+          {
+            id: "s2_ach",
+            core: false,
+            title: "2.4 ACHIEVABLE — Kebutuhan Input, Jalan Pintas & Penghilang Gangguan",
+            question: "Info/bahan/alat apa yang harus siap di depan mata, bagian mana yang bisa dipercepat pakai rumus/template/AI, dan gangguan apa yang dimatikan?",
+            meaning: "Menyiapkan kokpit kerja bebas hambatan sebelum timer dinyalakan.",
+            analogy: "Siapkan mutasi rekening & tumpukan nota; pakai rumus SUM otomatis; aktifkan Do Not Disturb di HP selama 20 menit."
+          },
+          {
+            id: "s2_real",
+            core: false,
+            title: "2.5 REALISTIC — Alur Start-to-Finish & Urutan Paling Jelas",
+            question: "Bagaimana urutan 4 langkah besar dari awal ke akhir, bagian mana yang paling jelas untuk dikerjakan duluan, dan adaptasi jika mulai lelah?",
+            meaning: "Mulai dari bagian yang datanya sudah pasti di tangan agar tidak macet di tengah.",
+            analogy: "Input bukti transfer digital dulu (karena urut), baru nota kertas. Jika mulai pegal/ngantuk: peregangan 3 menit + minum air, lalu lanjut 1 blok mini."
+          },
+          {
+            id: "s2_time",
+            core: false,
+            title: "2.6 TIME — Batas Akhir, Durasi Blok & Checkpoint",
+            question: "Pukul berapa batas akhir draf selesai, berapa durasi blok kerjanya (misal 20 mnt), dan pukul berapa titik cek progres terdekat hari ini?",
+            meaning: "Memberi pagar waktu yang tegas agar pekerjaan tidak melar tanpa ujung.",
+            analogy: "Draf rampung Kamis 15.00; blok kerja 20 menit + jeda 3–5 menit; checkpoint evaluasi sore ini pukul 16.00."
+          }
+        ]
+      },
+      {
+        id: "stage3",
+        title: "TAHAP 3: PACT + WOOP (Eksekusi Harian & Perisai Mental)",
+        subtitle: "Kunci komitmen biner hari ini dan pasang refleks otomatis saat godaan muncul.",
+        items: [
+          {
+            id: "s3_wish",
+            core: false,
+            title: "1. WISH & OUTCOME — Niat & Efek Lega Sesi Ini",
+            question: "Apa 1 target utama sesi hari ini, dan rasa lega/keuntungan konkret apa yang langsung terasa begitu target ini beres?",
+            meaning: "Memberi bahan bakar emosi positif sebelum mulai bekerja.",
+            analogy: "Wish: Membereskan rekap 100% nota yang ada di meja. Outcome: Malam ini bisa tidur tenang tanpa bayangan tumpukan nota."
+          },
+          {
+            id: "s3_pact",
+            core: true,
+            actionable: true,
+            title: "2. PACT — Komitmen Aksi Biner (Ya / Tidak)",
+            question: "Apa 1–2 tindakan fisik konkret hari ini yang hasilnya bisa diukur tegas (Ya sudah dilakukan / Tidak)?",
+            meaning: "Menghindari target kabur seperti 'mencicil tugas' yang sulit dievaluasi.",
+            analogy: "Menyortir seluruh nota fisik berdasarkan tanggal dan menginput transaksi ke tabel rekap utama (2 blok x 20 menit)."
+          },
+          {
+            id: "s3_woop_obs",
+            core: true,
+            title: "3A. WOOP — Hambatan Internal Paling Mungkin (Obstacle)",
+            question: "Apa 1 hambatan internal/kebiasaan paling mungkin muncul hari ini saat mulai bekerja (mengantuk, pegal, buka medsos, perfeksionis)?",
+            meaning: "Mengenali musuh sebelum muncul di tengah jalan.",
+            analogy: "Muncul rasa kantuk, pegal punggung bawah, atau terdorong membuka media sosial saat menjumpai tulisan nota yang berantakan."
+          },
+          {
+            id: "s3_woop_plan",
+            core: true,
+            title: "3B. WOOP — Aturan Otomatis Jika–Maka (If-Then Plan)",
+            question: "Lengkapi kalimat: JIKA [hambatan di atas muncul], MAKA saya akan [1 tindakan fisik pengganti dalam 2 menit]...",
+            meaning: "Menyiapkan refleks otomatis sehingga tidak perlu berdebat dengan diri sendiri saat lelah.",
+            analogy: "JIKA mulai mengantuk atau terdorong buka medsos saat melihat nota berantakan, MAKA saya berdiri peregangan 2 menit, minum air putih, lalu input 5 nota paling jelas dulu."
+          },
+          {
+            id: "s3_launch",
+            core: false,
+            actionable: true,
+            title: "4. LAUNCH TRIGGER — Gerakan Kunci 10 Detik Pertama",
+            question: "Tepat setelah menutup layar ini, apa 1 gerakan fisik pertama dalam 10 detik ke depan untuk langsung masuk ke mode kerja?",
+            meaning: "Memotong jeda antara selesai merencana dan mulai bertindak.",
+            analogy: "Menyalakan timer 20 menit sekarang juga dan langsung mengambil tumpukan nota pertama di atas meja."
+          }
+        ]
+      },
+      {
+        id: "stage4",
+        title: "TAHAP 4: RAPID REVIEW / QUALITY CHECK (Cek Kualitas Sebelum Final)",
+        subtitle: "Gunakan saat pekerjaan sudah hampir selesai agar tidak ada kesalahan fatal sebelum dikirim.",
+        items: [
+          {
+            id: "s4_reader",
+            core: false,
+            title: "1. Uji Kacamata Pembaca & Syarat Administratif",
+            question: "Jika saya menjadi pihak yang memeriksa hasil ini, bagian mana yang masih membingungkan—dan apakah format file, nama file, tanggal, serta lampiran wajib sudah lengkap?",
+            meaning: "Menggeser sudut pandang dari pembuat ke pemeriksa agar tidak ditolak karena hal sepele.",
+            analogy: "Memastikan setiap baris pengeluaran memuat keterangan jelas ('Konsumsi rapat 12 peserta', bukan sekadar 'Beli makan') dan format file sesuai aturan."
+          },
+          {
+            id: "s4_risk",
+            core: false,
+            title: "2. Uji Celah, Risiko & Satu Putaran Perbaikan Cepat",
+            question: "Di mana titik paling rawan salah hitung/salah ketik, apa 1–2 perbaikan cepat paling berdampak, dan kapan titik henti final (Ship & Lock) untuk menutup file?",
+            meaning: "Melakukan pengecekan terarah lalu mengunci garis finis supaya tidak terjebak perfeksionisme tanpa ujung.",
+            analogy: "Cek ulang rumus SUM & kecocokan nomor lampiran, lalu ekspor PDF dan kirim pada Kamis pukul 15.00 dan tutup file master."
+          }
+        ]
+      }
+    ];
+
+    /* =====================================================================
+       2. STATE & STORAGE MANAGEMENT (100% LOCALSTORAGE + JSON BACKUP)
+       ===================================================================== */
+    const STORAGE_KEY = "anti_hologram_cockpit_v1";
+    const LEGACY_KEYS = ["anti_hologram_v3_state", "anti_hologram_v2", "anti_hologram_state", "anti_hologram_data"];
+
+    let state = {
+      selectedDuration: 20,
+      reportStatus: "Ya",
+      activeTimer: null, // { target, doneCriteria, notToDo, date, startTime, durationMin, startMs, endMs, completed, alarmTriggered }
+      logs: [], // { id, date, startTime, endTime, durationMin, target, status, result, why, nextStep, doneCriteria, notToDo, rapidReview }
+      todos: [], // { id, date, time, text, done }
+      deadlockSessions: [], // { id, title, updatedAt, answers: { [qId]: text } }
+      activeDeadlockId: null,
+      dlFilter: "core",
+      showAllAnalogies: false
+    };
+
+    let wakeLockSentinel = null;
+    let alarmInterval = null;
+    let audioCtx = null;
+    let thinkingCapSeconds = 600;
+    let thinkingCapInterval = null;
+
+    // 2-step confirmation states (zero alert()/confirm()/prompt())
+    let confirmCancelTimer = false;
+    let confirmCancelTimeout = null;
+    let confirmDeleteDlSession = false;
+    let confirmDeleteDlTimeout = null;
+    let confirmDeleteLogId = null;
+    let inlineSessionMode = null; // 'new' | 'rename'
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function todayLocalStr(dateObj = new Date()) {
+      return `${dateObj.getFullYear()}-${pad2(dateObj.getMonth() + 1)}-${pad2(dateObj.getDate())}`;
+    }
+
+    function nowTimeStr(dateObj = new Date()) {
+      return `${pad2(dateObj.getHours())}:${pad2(dateObj.getMinutes())}`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        } else {
+          for (const k of LEGACY_KEYS) {
+            const oldRaw = localStorage.getItem(k);
+            if (oldRaw) {
+              const old = JSON.parse(oldRaw);
+              if (Array.isArray(old.logs)) state.logs = old.logs;
+              if (Array.isArray(old.todos)) state.todos = old.todos;
+              if (old.activeTimer) state.activeTimer = old.activeTimer;
+              if (Array.isArray(old.deadlockSessions)) state.deadlockSessions = old.deadlockSessions;
+              break;
+            }
+          }
+        }
+      } catch (e) {
+        console.error("Failed to load state:", e);
+      }
+
+      if (!Array.isArray(state.deadlockSessions) || state.deadlockSessions.length === 0) {
+        const firstId = uid();
+        state.deadlockSessions = [{
+          id: firstId,
+          title: "Kebuntuan Aktif #1",
+          updatedAt: Date.now(),
+          answers: {}
+        }];
+        state.activeDeadlockId = firstId;
+      }
+      if (!state.activeDeadlockId || !state.deadlockSessions.some(s => s.id === state.activeDeadlockId)) {
+        state.activeDeadlockId = state.deadlockSessions[0].id;
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast("⚠️ Penyimpanan browser penuh.");
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2700);
+    }
+
+    /* =====================================================================
+       3. REAL-TIME CLOCK & SCHEDULE GUARD
+       ===================================================================== */
+    const HARI_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    const BULAN_ID = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+
+    function updateLiveClock() {
+      const now = new Date();
+      const dayName = HARI_ID[now.getDay()];
+      const dateLabel = `${dayName}, ${now.getDate()} ${BULAN_ID[now.getMonth()]} ${now.getFullYear()} • ${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+      document.getElementById("liveClock").textContent = dateLabel;
+
+      const day = now.getDay(); // 4 = Kamis
+      const hour = now.getHours();
+      const isThinkingWindow = (day === 4 && hour >= 7 && hour < 19) || hour < 7 || hour >= 19;
+      const pill = document.getElementById("scheduleModePill");
+
+      if (isThinkingWindow) {
+        pill.className = "mode-pill mode-think";
+        pill.textContent = "🧠 JATAH MIKIR / MERENCANA TERSEDIA";
+      } else {
+        pill.className = "mode-pill mode-action";
+        pill.textContent = "🔥 MODE REAL ACTION (NO SISTEM)";
+      }
+    }
+
+    /* =====================================================================
+       4. WEB AUDIO API ALARM & SCREEN WAKE LOCK
+       ===================================================================== */
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playSingleChime() {
+      try {
+        ensureAudioCtx();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const freqs = [880, 1108.73, 1318.51];
+        freqs.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(f, now + idx * 0.12);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.28, now + idx * 0.12 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.12 + 0.9);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.12);
+          osc.stop(now + idx * 0.12 + 0.95);
+        });
+      } catch (e) {}
+    }
+
+    function testBellAudio() {
+      playSingleChime();
+      showToast("🔊 Suara alarm aktif & siap berbunyi!");
+    }
+
+    function startAlarmLoop() {
+      stopAlarmSound();
+      playSingleChime();
+      alarmInterval = setInterval(playSingleChime, 2400);
+    }
+
+    function stopAlarmSound() {
+      if (alarmInterval) {
+        clearInterval(alarmInterval);
+        alarmInterval = null;
+      }
+    }
+
+    async function requestWakeLock() {
+      const pill = document.getElementById("wakeLockStatus");
+      try {
+        if ("wakeLock" in navigator) {
+          wakeLockSentinel = await navigator.wakeLock.request("screen");
+          pill.className = "wakelock-pill wl-on";
+          pill.textContent = "🔆 Layar Anti-Tidur: Aktif";
+          wakeLockSentinel.addEventListener("release", () => {
+            pill.className = "wakelock-pill wl-off";
+            pill.textContent = "⚠️ Ketuk untuk Aktifkan Layar Anti-Tidur";
+          });
+        } else {
+          pill.className = "wakelock-pill wl-off";
+          pill.textContent = "ℹ️ WakeLock tidak didukung browser (pakai Alarm .ics)";
+        }
+      } catch (e) {
+        pill.className = "wakelock-pill wl-off";
+        pill.textContent = "⚠️ Ketuk untuk Aktifkan Layar Anti-Tidur";
+      }
+    }
+
+    function releaseWakeLock() {
+      if (wakeLockSentinel) {
+        wakeLockSentinel.release().catch(() => {});
+        wakeLockSentinel = null;
+      }
+    }
+
+    /* =====================================================================
+       5. TAB 1 — KOKPIT EKSEKUSI & TIMER 3 FASE BERULANG
+       ===================================================================== */
+    function syncNowInputs() {
+      const now = new Date();
+      document.getElementById("inputDate").value = todayLocalStr(now);
+      document.getElementById("inputStartTime").value = nowTimeStr(now);
+    }
+
+    function selectDuration(min) {
+      state.selectedDuration = min;
+      saveState();
+      document.querySelectorAll(".dur-btn[data-min]").forEach(btn => {
+        btn.classList.toggle("selected", Number(btn.dataset.min) === min);
+      });
+    }
+
+    function renderQuickActionChips() {
+      const container = document.getElementById("deadlockQuickChips");
+      const banner = document.getElementById("woopActiveBanner");
+      const bannerText = document.getElementById("woopBannerText");
+      const sess = getActiveDeadlockSession();
+      const ans = sess ? (sess.answers || {}) : {};
+
+      // Banner Perisai WOOP Aktif
+      if ((ans.s3_woop_obs && ans.s3_woop_obs.trim()) || (ans.s3_woop_plan && ans.s3_woop_plan.trim())) {
+        banner.classList.remove("hidden");
+        bannerText.innerHTML = `
+          ${ans.s3_woop_obs ? `<div><strong>Hambatan:</strong> ${escapeHtml(ans.s3_woop_obs)}</div>` : ""}
+          ${ans.s3_woop_plan ? `<div style="color:#6ee7b7;margin-top:2px;"><strong>Aturan If-Then:</strong> ${escapeHtml(ans.s3_woop_plan)}</div>` : ""}
+        `;
+      } else {
+        banner.classList.add("hidden");
+      }
+
+      // Chip Aksi Cepat dari Pemecah Kebuntuan
+      const candidates = [
+        { label: "15m Awal", val: ans.s1_15min },
+        { label: "Versi Mini", val: ans.s2_stretch_mini },
+        { label: "Pintu 5m", val: ans.s2_spec_nottodo },
+        { label: "PACT", val: ans.s3_pact },
+        { label: "Trigger 10d", val: ans.s3_launch }
+      ].filter(c => c.val && c.val.trim().length > 0);
+
+      container.innerHTML = "";
+      candidates.forEach(c => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "quick-chip";
+        chip.title = c.val;
+        chip.textContent = `🎯 ${c.label}: ${c.val.slice(0, 44)}${c.val.length > 44 ? "..." : ""}`;
+        chip.onclick = () => {
+          document.getElementById("inputTargetABC").value = c.val.trim();
+          showToast(`Target ABC diisi dari ${c.label}`);
+        };
+        container.appendChild(chip);
+      });
+    }
+
+    function startTimerSession(overrideMinutes = null) {
+      ensureAudioCtx();
+      const target = document.getElementById("inputTargetABC").value.trim();
+      if (!target) {
+        showToast("⚠️ Isi dulu Target ABC sebelum mulai timer!");
+        document.getElementById("inputTargetABC").focus();
+        return;
+      }
+
+      const durMin = overrideMinutes !== null ? overrideMinutes : (state.selectedDuration || 20);
+      const now = new Date();
+      const dateStr = document.getElementById("inputDate").value || todayLocalStr(now);
+      const startTimeStr = document.getElementById("inputStartTime").value || nowTimeStr(now);
+      const startMs = Date.now();
+      const endMs = startMs + Math.round(durMin * 60 * 1000);
+
+      state.activeTimer = {
+        target,
+        doneCriteria: document.getElementById("inputDoneCriteria").value.trim(),
+        notToDo: document.getElementById("inputNotToDo").value.trim(),
+        date: dateStr,
+        startTime: startTimeStr,
+        durationMin: durMin,
+        startMs,
+        endMs,
+        completed: false,
+        alarmTriggered: false
+      };
+      saveState();
+      requestWakeLock();
+      updateExecutionPhaseUI();
+      showToast("🚀 Timer berjalan! Fokus 1 aksi nyata.");
+    }
+
+    function updateExecutionPhaseUI() {
+      const p1 = document.getElementById("phase1Card");
+      const p2 = document.getElementById("phase2Card");
+      const p3 = document.getElementById("phase3Card");
+
+      if (!state.activeTimer) {
+        p1.classList.remove("hidden");
+        p2.classList.add("hidden");
+        p3.classList.add("hidden");
+        stopAlarmSound();
+        releaseWakeLock();
+        renderQuickActionChips();
+        return;
+      }
+
+      const t = state.activeTimer;
+      const remainingMs = t.endMs - Date.now();
+
+      if (remainingMs <= 0 || t.completed) {
+        // Tahap 3/3: Laporan Kejujuran
+        p1.classList.add("hidden");
+        p2.classList.add("hidden");
+        p3.classList.remove("hidden");
+        document.getElementById("reportTargetRef").textContent = t.target;
+        if (!document.getElementById("reportEndTime").value) {
+          document.getElementById("reportEndTime").value = nowTimeStr(new Date());
+        }
+        if (!t.alarmTriggered) {
+          t.alarmTriggered = true;
+          saveState();
+          startAlarmLoop();
+        }
+        releaseWakeLock();
+      } else {
+        // Tahap 2/3: Fokus Berjalan
+        p1.classList.add("hidden");
+        p2.classList.remove("hidden");
+        p3.classList.add("hidden");
+
+        const endObj = new Date(t.endMs);
+        document.getElementById("activeWindowBadge").textContent = `${t.startTime} → ${nowTimeStr(endObj)}`;
+        document.getElementById("activeTargetDisplay").textContent = t.target;
+
+        const optParts = [];
+        if (t.doneCriteria) optParts.push(`✓ Selesai: ${t.doneCriteria}`);
+        if (t.notToDo) optParts.push(`✕ Hindari: ${t.notToDo}`);
+        document.getElementById("activeOptionalDisplay").textContent = optParts.join(" • ");
+
+        const totalSec = Math.max(0, Math.ceil(remainingMs / 1000));
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        const cdEl = document.getElementById("timerCountdown");
+        cdEl.textContent = `${pad2(mins)}:${pad2(secs)}`;
+        cdEl.classList.toggle("urgent", totalSec <= 30);
+      }
+    }
+
+    function finishTimerEarly() {
+      if (!state.activeTimer) return;
+      state.activeTimer.completed = true;
+      state.activeTimer.alarmTriggered = true;
+      document.getElementById("reportEndTime").value = nowTimeStr(new Date());
+      saveState();
+      updateExecutionPhaseUI();
+    }
+
+    function cancelActiveTimer() {
+      const btn = document.getElementById("cancelTimerBtn");
+      if (!confirmCancelTimer) {
+        confirmCancelTimer = true;
+        btn.textContent = "⚠️ Ketuk Lagi untuk Batalkan Timer";
+        btn.style.color = "#fca5a5";
+        btn.style.borderColor = "var(--red)";
+        confirmCancelTimeout = setTimeout(() => {
+          confirmCancelTimer = false;
+          btn.textContent = "Batalkan / Reset Timer";
+          btn.style.color = "var(--text-muted)";
+          btn.style.borderColor = "var(--border)";
+        }, 3500);
+        return;
+      }
+
+      clearTimeout(confirmCancelTimeout);
+      confirmCancelTimer = false;
+      btn.textContent = "Batalkan / Reset Timer";
+      btn.style.color = "var(--text-muted)";
+      btn.style.borderColor = "var(--border)";
+
+      state.activeTimer = null;
+      saveState();
+      syncNowInputs();
+      updateExecutionPhaseUI();
+      showToast("Timer dibatalkan.");
+    }
+
+    function downloadIcsAlarm() {
+      if (!state.activeTimer) return;
+      const t = state.activeTimer;
+      const start = new Date(t.startMs);
+      const end = new Date(t.endMs);
+      const fmtIcs = d => `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}T${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}`;
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Anti-Hologram//Execution Timer//ID",
+        "BEGIN:VEVENT",
+        `UID:${uid()}@antihologram`,
+        `DTSTAMP:${fmtIcs(new Date())}`,
+        `DTSTART:${fmtIcs(start)}`,
+        `DTEND:${fmtIcs(end)}`,
+        `SUMMARY:⏰ SELESAI: ${t.target.replace(/[\r\n]+/g, " ")}`,
+        "DESCRIPTION:Waktunya kembali ke ANTI-HOLOGRAM untuk mengisi Laporan Kejujuran!",
+        "BEGIN:VALARM",
+        "TRIGGER:-PT0M",
+        "ACTION:DISPLAY",
+        "DESCRIPTION:Timer ANTI-HOLOGRAM Selesai!",
+        "END:VALARM",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `alarm-fokus-${nowTimeStr(end).replace(":", "")}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("🔔 File alarm kalender (.ics) diunduh!");
+    }
+
+    function copyFinishTime() {
+      if (!state.activeTimer) return;
+      const endStr = nowTimeStr(new Date(state.activeTimer.endMs));
+      const text = `🎯 Mulai fokus: "${state.activeTimer.target}" (${state.activeTimer.startTime} – ${endStr})`;
+      copyTextFallback(text, `📋 Disalin: Selesai pukul ${endStr}`);
+    }
+
+    function setReportStatus(status) {
+      state.reportStatus = status;
+      document.getElementById("optYes").className = "status-opt" + (status === "Ya" ? " active-yes" : "");
+      document.getElementById("optPart").className = "status-opt" + (status === "Sebagian" ? " active-part" : "");
+      document.getElementById("optNo").className = "status-opt" + (status === "Tidak" ? " active-no" : "");
+    }
+
+    function saveSessionReport(continueNextCycle) {
+      stopAlarmSound();
+      if (!state.activeTimer) return;
+
+      const t = state.activeTimer;
+      const endTimeStr = document.getElementById("reportEndTime").value || nowTimeStr(new Date());
+      const result = document.getElementById("reportResult").value.trim();
+      const why = document.getElementById("reportWhy").value.trim();
+      const nextStep = document.getElementById("reportNext").value.trim();
+
+      const actualDur = Math.max(1, Math.round((Date.now() - t.startMs) / 60000));
+      const recordedDur = t.durationMin < 1 ? 1 : Math.min(Math.max(1, actualDur), Math.round(t.durationMin) + 15);
+
+      const rrChecks = [];
+      if (document.getElementById("rrReader").checked) rrChecks.push("Uji Kacamata Pembaca");
+      if (document.getElementById("rrRisk").checked) rrChecks.push("Uji Celah & Risiko");
+      if (document.getElementById("rrShip").checked) rrChecks.push("Titik Henti Final (Ship & Lock)");
+
+      const entry = {
+        id: uid(),
+        date: t.date,
+        startTime: t.startTime,
+        endTime: endTimeStr,
+        durationMin: recordedDur,
+        target: t.target,
+        status: state.reportStatus || "Ya",
+        result: result || "-",
+        why: why || "-",
+        nextStep: nextStep || "-",
+        doneCriteria: t.doneCriteria || "",
+        notToDo: t.notToDo || "",
+        rapidReview: rrChecks
+      };
+
+      state.logs.push(entry);
+      state.activeTimer = null;
+      saveState();
+
+      document.getElementById("reportResult").value = "";
+      document.getElementById("reportWhy").value = "";
+      document.getElementById("reportNext").value = "";
+      document.getElementById("reportEndTime").value = "";
+      document.getElementById("rrReader").checked = false;
+      document.getElementById("rrRisk").checked = false;
+      document.getElementById("rrShip").checked = false;
+      setReportStatus("Ya");
+
+      syncNowInputs();
+      if (continueNextCycle && nextStep) {
+        document.getElementById("inputTargetABC").value = nextStep;
+        showToast("💾 Tersimpan! Langkah berikutnya otomatis masuk Target ABC.");
+      } else {
+        document.getElementById("inputTargetABC").value = "";
+        showToast("💾 Sesi berhasil disimpan ke Time Log!");
+      }
+
+      document.getElementById("logDateFilter").value = entry.date;
+      updateExecutionPhaseUI();
+      renderLogView();
+    }
+
+    /* =====================================================================
+       6. MODAL 1 — AUDIT: AKSI NYATA VS AKSI PALSU
+       ===================================================================== */
+    function openAuditModal() {
+      document.getElementById("auditVerdictBox").classList.add("hidden");
+      document.getElementById("auditModal").classList.add("open");
+    }
+
+    function closeAuditModal() {
+      document.getElementById("auditModal").classList.remove("open");
+    }
+
+    function setAuditVerdict(type) {
+      const box = document.getElementById("auditVerdictBox");
+      box.classList.remove("hidden");
+      if (type === "real") {
+        box.style.background = "var(--emerald-bg)";
+        box.style.border = "1px solid var(--emerald)";
+        box.style.color = "#a7f3d0";
+        box.innerHTML = "<strong>✅ LULUS AUDIT REAL ACTION!</strong> Tutup pop-up ini dan gas terus sampai timer berbunyi.";
+      } else {
+        box.style.background = "var(--red-bg)";
+        box.style.border = "1px solid var(--red)";
+        box.style.color = "#fecaca";
+        box.innerHTML = "<strong>🚨 TERDETEKSI AKSI NYATA PALSU!</strong> Hidupmu bukan simulasi di kepala—hidupmu bukan hologram! Hentikan persiapan tanpa ujung sekarang, klik tombol merah di bawah untuk ambil 1 aksi fisik terkecil.";
+      }
+    }
+
+    /* =====================================================================
+       7. MODAL 2 — PEMECAH KEBUNTUAN (MODE KILAT + TAHAP 1–4 LENGKAP)
+       ===================================================================== */
+    function startThinkingCap() {
+      stopThinkingCap();
+      thinkingCapSeconds = 600;
+      updateThinkingCapDisplay();
+      thinkingCapInterval = setInterval(() => {
+        thinkingCapSeconds--;
+        updateThinkingCapDisplay();
+        if (thinkingCapSeconds <= 0) {
+          stopThinkingCap();
+          playSingleChime();
+          showToast("⏰ Waktu mikir 10 menit habis! Pilih 1 aksi kecil & langsung jalan.");
+        }
+      }, 1000);
+    }
+
+    function stopThinkingCap() {
+      if (thinkingCapInterval) {
+        clearInterval(thinkingCapInterval);
+        thinkingCapInterval = null;
+      }
+    }
+
+    function resetThinkingCap() {
+      startThinkingCap();
+      showToast("⏱️ Timer mikir 10 menit di-reset ke 10:00");
+    }
+
+    function updateThinkingCapDisplay() {
+      const badge = document.getElementById("thinkingCapBadge");
+      const span = document.getElementById("thinkingCapTimer");
+      const s = Math.max(0, thinkingCapSeconds);
+      span.textContent = `${pad2(Math.floor(s / 60))}:${pad2(s % 60)}`;
+      badge.classList.toggle("expired", s === 0);
+    }
+
+    function openDeadlockModal(subtab = "quick") {
+      document.getElementById("deadlockModal").classList.add("open");
+      switchDeadlockTab(subtab);
+      startThinkingCap();
+      renderDeadlockSessionSelect();
+      renderDeadlockStages();
+    }
+
+    function closeDeadlockModal() {
+      document.getElementById("deadlockModal").classList.remove("open");
+      stopThinkingCap();
+      closeInlineSessionInput();
+      renderQuickActionChips();
+    }
+
+    function switchDeadlockTab(tab) {
+      document.getElementById("dlTabQuick").classList.toggle("active", tab === "quick");
+      document.getElementById("dlTabDeep").classList.toggle("active", tab === "deep");
+      document.getElementById("dlViewQuick").classList.toggle("hidden", tab !== "quick");
+      document.getElementById("dlViewDeep").classList.toggle("hidden", tab !== "deep");
+    }
+
+    function setQuickImportance(isImportant) {
+      document.getElementById("quickBranchYes").classList.toggle("hidden", !isImportant);
+      document.getElementById("quickBranchNo").classList.toggle("hidden", isImportant);
+      const blocker = document.getElementById("quickBlockerInput").value.trim();
+      if (blocker) {
+        const sess = getActiveDeadlockSession();
+        if (sess) {
+          sess.answers.s1_triage = blocker;
+          sess.updatedAt = Date.now();
+          saveState();
+        }
+      }
+    }
+
+    function applyQuickToTimer(branch) {
+      const val = branch === "yes"
+        ? document.getElementById("quickEasiestInput").value.trim()
+        : document.getElementById("quickNextRealInput").value.trim();
+      if (!val) {
+        showToast("⚠️ Tulis dulu 1 aksi kecil yang akan dilakukan!");
+        return;
+      }
+      applyTextToTargetABC(val);
+    }
+
+    function applyTextToTargetABC(text) {
+      if (!text || !text.trim()) {
+        showToast("⚠️ Isi dulu jawabannya sebelum dikirim ke Target ABC.");
+        return;
+      }
+      const clean = text.trim();
+      if (state.activeTimer && !state.activeTimer.completed) {
+        state.activeTimer.target = clean;
+        saveState();
+        updateExecutionPhaseUI();
+        closeDeadlockModal();
+        showToast("🎯 Target sesi berjalan diperbarui!");
+      } else {
+        document.getElementById("inputTargetABC").value = clean;
+        closeDeadlockModal();
+        switchMainTab("exec");
+        showToast("🎯 Masuk ke Target ABC! Tinggal klik Mulai.");
+      }
+    }
+
+    function getActiveDeadlockSession() {
+      return state.deadlockSessions.find(s => s.id === state.activeDeadlockId) || state.deadlockSessions[0];
+    }
+
+    function renderDeadlockSessionSelect() {
+      const sel = document.getElementById("dlSessionSelect");
+      sel.innerHTML = "";
+      state.deadlockSessions.forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = s.title;
+        if (s.id === state.activeDeadlockId) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    function selectDeadlockSession(id) {
+      state.activeDeadlockId = id;
+      saveState();
+      renderDeadlockStages();
+    }
+
+    function openInlineSessionInput(mode) {
+      inlineSessionMode = mode;
+      const bar = document.getElementById("inlineSessionBar");
+      const inp = document.getElementById("inlineSessionInput");
+      bar.classList.remove("hidden");
+      if (mode === "rename") {
+        const sess = getActiveDeadlockSession();
+        inp.value = sess ? sess.title : "";
+        inp.placeholder = "Ubah judul sesi kebuntuan...";
+      } else {
+        inp.value = "";
+        inp.placeholder = `Contoh: Kebuntuan #${state.deadlockSessions.length + 1} (Laporan / Bab 2)...`;
+      }
+      inp.focus();
+    }
+
+    function closeInlineSessionInput() {
+      inlineSessionMode = null;
+      const bar = document.getElementById("inlineSessionBar");
+      if (bar) bar.classList.add("hidden");
+    }
+
+    function confirmInlineSessionInput() {
+      const inp = document.getElementById("inlineSessionInput");
+      const val = inp.value.trim();
+      if (!val) {
+        showToast("⚠️ Masukkan nama sesi terlebih dahulu.");
+        return;
+      }
+      if (inlineSessionMode === "rename") {
+        const sess = getActiveDeadlockSession();
+        if (sess) {
+          sess.title = val;
+          sess.updatedAt = Date.now();
+        }
+        showToast("✏️ Judul sesi diperbarui!");
+      } else {
+        const newSess = {
+          id: uid(),
+          title: val,
+          updatedAt: Date.now(),
+          answers: {}
+        };
+        state.deadlockSessions.unshift(newSess);
+        state.activeDeadlockId = newSess.id;
+        showToast("✨ Sesi pemecah kebuntuan baru dibuat!");
+      }
+      saveState();
+      closeInlineSessionInput();
+      renderDeadlockSessionSelect();
+      renderDeadlockStages();
+    }
+
+    function deleteDeadlockSession() {
+      const btn = document.getElementById("btnDeleteDlSession");
+      if (!confirmDeleteDlSession) {
+        confirmDeleteDlSession = true;
+        btn.textContent = "⚠️ Yakin?";
+        confirmDeleteDlTimeout = setTimeout(() => {
+          confirmDeleteDlSession = false;
+          btn.textContent = "🗑️";
+        }, 3200);
+        return;
+      }
+
+      clearTimeout(confirmDeleteDlTimeout);
+      confirmDeleteDlSession = false;
+      btn.textContent = "🗑️";
+
+      if (state.deadlockSessions.length <= 1) {
+        state.deadlockSessions[0].answers = {};
+        saveState();
+        renderDeadlockStages();
+        showToast("Jawaban sesi dikosongkan.");
+        return;
+      }
+      state.deadlockSessions = state.deadlockSessions.filter(s => s.id !== state.activeDeadlockId);
+      state.activeDeadlockId = state.deadlockSessions[0].id;
+      saveState();
+      renderDeadlockSessionSelect();
+      renderDeadlockStages();
+      showToast("🗑️ Sesi kebuntuan dihapus.");
+    }
+
+    function setDeadlockFilter(mode) {
+      state.dlFilter = mode;
+      document.getElementById("filterCoreBtn").className = "btn btn-sm" + (mode === "core" ? " btn-primary" : "");
+      document.getElementById("filterAllBtn").className = "btn btn-sm" + (mode === "all" ? " btn-primary" : "");
+      document.getElementById("filterFilledBtn").className = "btn btn-sm" + (mode === "filled" ? " btn-primary" : "");
+      renderDeadlockStages();
+    }
+
+    function toggleAllAnalogies() {
+      state.showAllAnalogies = !state.showAllAnalogies;
+      renderDeadlockStages();
+    }
+
+    function renderDeadlockStages() {
+      const container = document.getElementById("deadlockStagesContainer");
+      const sess = getActiveDeadlockSession();
+      const answers = sess ? (sess.answers || {}) : {};
+
+      let totalQ = 0;
+      let filledQ = 0;
+      DEADLOCK_STAGES.forEach(st => {
+        st.items.forEach(it => {
+          totalQ++;
+          if (answers[it.id] && answers[it.id].trim().length > 0) filledQ++;
+        });
+      });
+
+      document.getElementById("filterAllBtn").textContent = `📚 Semua Pertanyaan (${totalQ})`;
+      document.getElementById("dlFilledCounter").textContent = `${filledQ}/${totalQ} terisi`;
+
+      container.innerHTML = "";
+      DEADLOCK_STAGES.forEach(stage => {
+        const filteredItems = stage.items.filter(it => {
+          if (state.dlFilter === "core") return it.core;
+          if (state.dlFilter === "filled") return answers[it.id] && answers[it.id].trim().length > 0;
+          return true;
+        });
+        if (filteredItems.length === 0) return;
+
+        const block = document.createElement("div");
+        block.className = "stage-block";
+
+        const head = document.createElement("div");
+        head.className = "stage-head";
+        head.innerHTML = `
+          <div>
+            <div class="stage-title">${escapeHtml(stage.title)}</div>
+            <div class="stage-sub">${escapeHtml(stage.subtitle)}</div>
+          </div>
+          <span style="font-size:12px;color:var(--text-muted);flex-shrink:0;">(${filteredItems.length} item)</span>
+        `;
+
+        const content = document.createElement("div");
+        content.className = "stage-content";
+
+        filteredItems.forEach(item => {
+          const val = answers[item.id] || "";
+          const hasAns = val.trim().length > 0;
+          const qDiv = document.createElement("div");
+          qDiv.className = "q-item" + (hasAns ? " has-answer" : "");
+
+          const analogyId = `ana_${item.id}`;
+          qDiv.innerHTML = `
+            <div class="q-title">
+              ${escapeHtml(item.title)}
+              <span style="font-size:11px;font-weight:600;color:var(--text-dim);">(Opsional)</span>
+            </div>
+            <div class="q-text">${escapeHtml(item.question)}</div>
+            <div class="q-meaning"><strong>Maksudnya:</strong> ${escapeHtml(item.meaning)}</div>
+            <div id="${analogyId}" class="analogy-box ${state.showAllAnalogies ? "" : "hidden"}">
+              <strong>💡 Contoh Analogi:</strong> ${escapeHtml(item.analogy)}
+            </div>
+            <textarea id="inp_${item.id}" rows="2" placeholder="Isi jika relevan dengan kebuntuanmu (boleh dikosongkan)...">${escapeHtml(val)}</textarea>
+            <div class="q-footer">
+              <button type="button" class="btn btn-sm btn-amber" onclick="document.getElementById('${analogyId}').classList.toggle('hidden')">
+                💡 Contoh Analogi
+              </button>
+              ${item.actionable ? `
+                <button type="button" class="btn btn-sm btn-primary" onclick="applyTextToTargetABC(document.getElementById('inp_${item.id}').value)">
+                  🎯 Jadikan Target ABC
+                </button>
+              ` : ""}
+            </div>
+          `;
+
+          const ta = qDiv.querySelector(`#inp_${item.id}`);
+          ta.addEventListener("input", e => {
+            sess.answers[item.id] = e.target.value;
+            sess.updatedAt = Date.now();
+            saveState();
+            qDiv.classList.toggle("has-answer", e.target.value.trim().length > 0);
+            let count = 0;
+            DEADLOCK_STAGES.forEach(s => s.items.forEach(i => {
+              if (sess.answers[i.id] && sess.answers[i.id].trim().length > 0) count++;
+            }));
+            document.getElementById("dlFilledCounter").textContent = `${count}/${totalQ} terisi`;
+          });
+
+          content.appendChild(qDiv);
+        });
+
+        block.appendChild(head);
+        block.appendChild(content);
+        container.appendChild(block);
+      });
+
+      if (container.innerHTML === "") {
+        container.innerHTML = `<div style="text-align:center;padding:24px;color:var(--text-muted);font-size:13px;">Belum ada indikator yang diisi pada filter ini. Pindah ke <strong>Mode Inti</strong> atau <strong>Semua Pertanyaan</strong>.</div>`;
+      }
+    }
+
+    /* =====================================================================
+       8. TAB 2 — TIME LOG, KALENDER ANTI-TUMPUK & LAPORAN HARIAN
+       ===================================================================== */
+    function switchMainTab(tab) {
+      document.getElementById("tabBtnExec").classList.toggle("active", tab === "exec");
+      document.getElementById("tabBtnLog").classList.toggle("active", tab === "log");
+      document.getElementById("viewExec").classList.toggle("hidden", tab !== "exec");
+      document.getElementById("viewLog").classList.toggle("hidden", tab !== "log");
+      if (tab === "log") renderLogView();
+    }
+
+    function switchLogSubView(sub) {
+      document.getElementById("subBtnList").className = "btn btn-sm" + (sub === "list" ? " btn-primary" : "");
+      document.getElementById("subBtnTimeline").className = "btn btn-sm" + (sub === "timeline" ? " btn-primary" : "");
+      document.getElementById("subBtnTodos").className = "btn btn-sm" + (sub === "todos" ? " btn-primary" : "");
+      document.getElementById("logSubList").classList.toggle("hidden", sub !== "list");
+      document.getElementById("logSubTimeline").classList.toggle("hidden", sub !== "timeline");
+      document.getElementById("logSubTodos").classList.toggle("hidden", sub !== "todos");
+    }
+
+    function shiftLogDate(deltaDays) {
+      const inp = document.getElementById("logDateFilter");
+      const base = inp.value ? new Date(inp.value + "T00:00:00") : new Date();
+      base.setDate(base.getDate() + deltaDays);
+      inp.value = todayLocalStr(base);
+      renderLogView();
+    }
+
+    function resetLogDateToday() {
+      document.getElementById("logDateFilter").value = todayLocalStr(new Date());
+      renderLogView();
+    }
+
+    function timeToMinutes(hhmm) {
+      if (!hhmm || !hhmm.includes(":")) return 8 * 60;
+      const [h, m] = hhmm.split(":").map(Number);
+      return (isNaN(h) ? 8 : h) * 60 + (isNaN(m) ? 0 : m);
+    }
+
+    function renderLogView() {
+      const selectedDate = document.getElementById("logDateFilter").value || todayLocalStr(new Date());
+      const dayLogs = state.logs
+        .filter(l => l.date === selectedDate)
+        .sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+
+      const totalSessions = dayLogs.length;
+      const totalMins = dayLogs.reduce((acc, l) => acc + (Number(l.durationMin) || 0), 0);
+      const yesCount = dayLogs.filter(l => l.status === "Ya").length;
+      const activeCount = dayLogs.filter(l => l.status === "Ya" || l.status === "Sebagian").length;
+
+      document.getElementById("statSessions").textContent = totalSessions;
+      document.getElementById("statMinutes").textContent = `${totalMins} mnt`;
+      document.getElementById("statDoneRate").textContent = totalSessions ? `${Math.round((yesCount / totalSessions) * 100)}%` : "0%";
+      document.getElementById("statActiveRate").textContent = totalSessions ? `${Math.round((activeCount / totalSessions) * 100)}%` : "0%";
+
+      renderDailyLogList(dayLogs);
+      renderAntiOverlapTimeline(dayLogs);
+      renderTodoList();
+    }
+
+    function renderDailyLogList(dayLogs) {
+      const container = document.getElementById("dailyLogListContainer");
+      if (dayLogs.length === 0) {
+        container.innerHTML = `<div style="text-align:center;padding:24px;color:var(--text-muted);font-size:13px;">Belum ada catatan sesi pada tanggal ini.</div>`;
+        return;
+      }
+      container.innerHTML = "";
+      dayLogs.forEach((log, idx) => {
+        const badgeClass = log.status === "Ya" ? "bs-yes" : (log.status === "Sebagian" ? "bs-part" : "bs-no");
+        const isConfirming = confirmDeleteLogId === log.id;
+        const card = document.createElement("div");
+        card.className = "log-card";
+        card.innerHTML = `
+          <div class="log-top">
+            <div>
+              <span style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted);font-weight:700;">#${idx + 1} • ${escapeHtml(log.startTime)} – ${escapeHtml(log.endTime)} (${log.durationMin} mnt)</span>
+              <div style="font-weight:800;font-size:15px;color:var(--text-main);margin-top:2px;">${escapeHtml(log.target)}</div>
+            </div>
+            <span class="badge-status ${badgeClass}">${escapeHtml(log.status)}</span>
+          </div>
+          <div style="font-size:13px;color:#cbd5e1;margin-top:6px;">
+            <div><strong>Hasil:</strong> ${escapeHtml(log.result)}</div>
+            <div><strong>Kenapa:</strong> ${escapeHtml(log.why)}</div>
+            <div><strong>Lanjut:</strong> <span style="color:var(--emerald);">${escapeHtml(log.nextStep)}</span></div>
+            ${log.rapidReview && log.rapidReview.length ? `<div style="font-size:11.5px;color:var(--blue);margin-top:3px;">🔍 Rapid Review: ${escapeHtml(log.rapidReview.join(" • "))}</div>` : ""}
+          </div>
+          <div style="display:flex;gap:8px;margin-top:9px;">
+            <button type="button" class="btn btn-sm" onclick="openLogDetailModal('${log.id}')">✏️ Detail / Edit</button>
+            <button type="button" class="btn btn-sm ${isConfirming ? "btn-danger-solid" : "btn-danger"}" onclick="deleteLogEntry('${log.id}')">
+              ${isConfirming ? "⚠️ Yakin Hapus?" : "🗑️ Hapus"}
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderAntiOverlapTimeline(dayLogs) {
+      const container = document.getElementById("hourlyTimelineContainer");
+      const earlyBox = document.getElementById("earlyMorningBox");
+      const START_HOUR = 5;
+      const END_HOUR = 23;
+      const PX_PER_HOUR = 144; // 2.4px per minute
+      const PX_PER_MIN = PX_PER_HOUR / 60;
+      const MIN_CARD_PX = 48;
+
+      const earlyLogs = dayLogs.filter(l => timeToMinutes(l.startTime) < START_HOUR * 60);
+      const mainLogs = dayLogs.filter(l => timeToMinutes(l.startTime) >= START_HOUR * 60);
+
+      if (earlyLogs.length > 0) {
+        earlyBox.classList.remove("hidden");
+        earlyBox.innerHTML = `<div style="font-size:11.5px;font-weight:700;color:var(--amber);margin-bottom:4px;">🌙 Sesi Dini Hari (00:00–04:59):</div>` +
+          earlyLogs.map(l => `
+            <div class="tl-block ${l.status === "Ya" ? "tl-yes" : (l.status === "Sebagian" ? "tl-part" : "tl-no")}" style="position:relative;margin-bottom:5px;" onclick="openLogDetailModal('${l.id}')">
+              <div class="tl-time">${escapeHtml(l.startTime)}–${escapeHtml(l.endTime)} • ${escapeHtml(l.status)}</div>
+              <div class="tl-title">${escapeHtml(l.target)}</div>
+            </div>
+          `).join("");
+      } else {
+        earlyBox.classList.add("hidden");
+      }
+
+      container.innerHTML = "";
+      for (let h = START_HOUR; h <= END_HOUR; h++) {
+        const row = document.createElement("div");
+        row.className = "timeline-hour-row";
+        row.innerHTML = `<div class="timeline-hour-label">${pad2(h)}:00</div>`;
+        container.appendChild(row);
+      }
+
+      const layer = document.createElement("div");
+      layer.className = "timeline-events-layer";
+
+      const items = mainLogs.map(log => {
+        const startMin = Math.max(START_HOUR * 60, timeToMinutes(log.startTime));
+        const endMin = Math.min((END_HOUR + 1) * 60, Math.max(startMin + (Number(log.durationMin) || 15), timeToMinutes(log.endTime)));
+        const topPx = (startMin - START_HOUR * 60) * PX_PER_MIN;
+        const rawHeightPx = (endMin - startMin) * PX_PER_MIN;
+        const heightPx = Math.max(MIN_CARD_PX, rawHeightPx);
+        return {
+          log,
+          topPx,
+          heightPx,
+          bottomPx: topPx + heightPx,
+          col: 0,
+          totalCols: 1
+        };
+      });
+
+      // Greedy column splitting so consecutive short sessions never collide vertically
+      const activeCols = [];
+      items.forEach(item => {
+        let placedCol = -1;
+        for (let c = 0; c < activeCols.length; c++) {
+          if (activeCols[c] + 3 <= item.topPx) {
+            placedCol = c;
+            activeCols[c] = item.bottomPx;
+            break;
+          }
+        }
+        if (placedCol === -1) {
+          placedCol = activeCols.length;
+          activeCols.push(item.bottomPx);
+        }
+        item.col = placedCol;
+      });
+
+      items.forEach(item => {
+        let maxColInCluster = item.col;
+        items.forEach(other => {
+          const overlaps = !(other.bottomPx <= item.topPx || other.topPx >= item.bottomPx);
+          if (overlaps && other.col > maxColInCluster) {
+            maxColInCluster = other.col;
+          }
+        });
+        item.totalCols = maxColInCluster + 1;
+      });
+
+      items.forEach(item => {
+        const { log, topPx, heightPx, col, totalCols } = item;
+        const widthPct = 100 / totalCols;
+        const leftPct = col * widthPct;
+        const cls = log.status === "Ya" ? "tl-yes" : (log.status === "Sebagian" ? "tl-part" : "tl-no");
+
+        const el = document.createElement("div");
+        el.className = `tl-block ${cls}`;
+        el.style.top = `${topPx + 1}px`;
+        el.style.height = `${heightPx - 2}px`;
+        el.style.left = `calc(${leftPct}% + 2px)`;
+        el.style.width = `calc(${widthPct}% - 4px)`;
+        el.innerHTML = `
+          <div class="tl-time">${escapeHtml(log.startTime)}–${escapeHtml(log.endTime)} • ${escapeHtml(log.status)}</div>
+          <div class="tl-title">${escapeHtml(log.target)}</div>
+        `;
+        el.onclick = () => openLogDetailModal(log.id);
+        layer.appendChild(el);
+      });
+
+      container.appendChild(layer);
+    }
+
+    function openLogDetailModal(logId) {
+      const log = state.logs.find(l => l.id === logId);
+      if (!log) return;
+      const body = document.getElementById("logDetailBody");
+      body.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="grid-2">
+            <div>
+              <label class="field-label">Jam Mulai</label>
+              <input type="time" id="editLogStart" value="${escapeHtml(log.startTime)}" />
+            </div>
+            <div>
+              <label class="field-label">Jam Selesai</label>
+              <input type="time" id="editLogEnd" value="${escapeHtml(log.endTime)}" />
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Target ABC</label>
+            <input type="text" id="editLogTarget" value="${escapeHtml(log.target)}" />
+          </div>
+          <div>
+            <label class="field-label">Status</label>
+            <select id="editLogStatus">
+              <option value="Ya" ${log.status === "Ya" ? "selected" : ""}>✅ Ya</option>
+              <option value="Sebagian" ${log.status === "Sebagian" ? "selected" : ""}>🌓 Sebagian</option>
+              <option value="Tidak" ${log.status === "Tidak" ? "selected" : ""}>❌ Tidak</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Hasil</label>
+            <textarea id="editLogResult" rows="2">${escapeHtml(log.result)}</textarea>
+          </div>
+          <div>
+            <label class="field-label">Kenapa Hasilnya Begitu</label>
+            <textarea id="editLogWhy" rows="2">${escapeHtml(log.why)}</textarea>
+          </div>
+          <div>
+            <label class="field-label">Langkah Selanjutnya</label>
+            <input type="text" id="editLogNext" value="${escapeHtml(log.nextStep)}" />
+          </div>
+          <button type="button" class="btn btn-primary btn-full" onclick="saveLogEdit('${log.id}')">💾 Simpan Perubahan</button>
+        </div>
+      `;
+      document.getElementById("logDetailModal").classList.add("open");
+    }
+
+    function closeLogDetailModal() {
+      document.getElementById("logDetailModal").classList.remove("open");
+    }
+
+    function saveLogEdit(logId) {
+      const log = state.logs.find(l => l.id === logId);
+      if (!log) return;
+      log.startTime = document.getElementById("editLogStart").value || log.startTime;
+      log.endTime = document.getElementById("editLogEnd").value || log.endTime;
+      log.target = document.getElementById("editLogTarget").value.trim() || log.target;
+      log.status = document.getElementById("editLogStatus").value;
+      log.result = document.getElementById("editLogResult").value.trim() || "-";
+      log.why = document.getElementById("editLogWhy").value.trim() || "-";
+      log.nextStep = document.getElementById("editLogNext").value.trim() || "-";
+      const diff = timeToMinutes(log.endTime) - timeToMinutes(log.startTime);
+      if (diff > 0) log.durationMin = diff;
+      saveState();
+      closeLogDetailModal();
+      renderLogView();
+      showToast("✅ Catatan sesi diperbarui!");
+    }
+
+    function deleteLogEntry(logId) {
+      if (confirmDeleteLogId === logId) {
+        state.logs = state.logs.filter(l => l.id !== logId);
+        confirmDeleteLogId = null;
+        saveState();
+        renderLogView();
+        showToast("🗑️ Sesi dihapus.");
+      } else {
+        confirmDeleteLogId = logId;
+        renderLogView();
+        setTimeout(() => {
+          if (confirmDeleteLogId === logId) {
+            confirmDeleteLogId = null;
+            renderLogView();
+          }
+        }, 3200);
+      }
+    }
+
+    /* Rencana / Deadline Mendatang */
+    function addScheduledTodo() {
+      const date = document.getElementById("todoDateInput").value || todayLocalStr(new Date());
+      const time = document.getElementById("todoTimeInput").value || "15:00";
+      const text = document.getElementById("todoTextInput").value.trim();
+      if (!text) {
+        showToast("⚠️ Isi teks rencana terlebih dahulu.");
+        return;
+      }
+      state.todos.push({ id: uid(), date, time, text, done: false });
+      document.getElementById("todoTextInput").value = "";
+      saveState();
+      renderTodoList();
+      showToast("📌 Rencana ditambahkan!");
+    }
+
+    function renderTodoList() {
+      const container = document.getElementById("todoListContainer");
+      if (!state.todos || state.todos.length === 0) {
+        container.innerHTML = `<div style="text-align:center;padding:18px;color:var(--text-muted);font-size:13px;">Belum ada jadwal/checkpoint mendatang.</div>`;
+        return;
+      }
+      const sorted = [...state.todos].sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+      container.innerHTML = "";
+      sorted.forEach(td => {
+        const div = document.createElement("div");
+        div.className = "log-card";
+        div.style.display = "flex";
+        div.style.justifyContent = "space-between";
+        div.style.alignItems = "center";
+        div.style.gap = "8px";
+        div.innerHTML = `
+          <div style="min-width:0;flex:1;">
+            <div style="font-family:var(--font-mono);font-size:11.5px;color:var(--amber);">${escapeHtml(td.date)} • ${escapeHtml(td.time)}</div>
+            <div style="font-weight:700;font-size:13.5px;text-decoration:${td.done ? "line-through" : "none"};opacity:${td.done ? "0.6" : "1"};">${escapeHtml(td.text)}</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button type="button" class="btn btn-sm btn-primary" onclick="launchTodoToExec('${td.id}')">▶️ Gas</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteTodo('${td.id}')">✕</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function launchTodoToExec(id) {
+      const td = state.todos.find(t => t.id === id);
+      if (!td) return;
+      document.getElementById("inputTargetABC").value = td.text;
+      syncNowInputs();
+      switchMainTab("exec");
+      showToast("🎯 Rencana dimuat ke Target ABC!");
+    }
+
+    function deleteTodo(id) {
+      state.todos = state.todos.filter(t => t.id !== id);
+      saveState();
+      renderTodoList();
+    }
+
+    /* Copy Laporan Harian & JSON Backup */
+    function copyDailyReport() {
+      const selectedDate = document.getElementById("logDateFilter").value || todayLocalStr(new Date());
+      const dayLogs = state.logs
+        .filter(l => l.date === selectedDate)
+        .sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+
+      if (dayLogs.length === 0) {
+        showToast("⚠️ Belum ada sesi pada tanggal ini untuk di-copy.");
+        return;
+      }
+
+      const totalMins = dayLogs.reduce((acc, l) => acc + (Number(l.durationMin) || 0), 0);
+      const yesCount = dayLogs.filter(l => l.status === "Ya").length;
+      const lines = [
+        `📊 *LAPORAN EKSEKUSI NYATA — ${selectedDate}*`,
+        `Total Blok: ${dayLogs.length} sesi (${totalMins} menit fokus) | Tuntas Penuh: ${yesCount}/${dayLogs.length}`,
+        `────────────────────`
+      ];
+
+      dayLogs.forEach((l, i) => {
+        const icon = l.status === "Ya" ? "✅" : (l.status === "Sebagian" ? "🌓" : "❌");
+        lines.push(`${i + 1}. [${l.startTime}–${l.endTime} | ${l.durationMin}m] ${icon} *${l.target}*`);
+        lines.push(`   • Hasil: ${l.result}`);
+        if (l.why && l.why !== "-") lines.push(`   • Evaluasi: ${l.why}`);
+        if (l.nextStep && l.nextStep !== "-") lines.push(`   • Next: ${l.nextStep}`);
+      });
+
+      lines.push(`────────────────────`);
+      lines.push(`_Hidup bukan hologram — tercatat via ANTI-HOLOGRAM Cockpit._`);
+
+      copyTextFallback(lines.join("\n"), "📋 Laporan harian tersalin! Siap paste ke chat teman.");
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `anti-hologram-backup-${todayLocalStr(new Date())}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("⬇️ File backup JSON diunduh!");
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (Array.isArray(imported.logs)) {
+            const existingIds = new Set(state.logs.map(l => l.id));
+            imported.logs.forEach(l => {
+              if (!existingIds.has(l.id)) state.logs.push(l);
+            });
+          }
+          if (Array.isArray(imported.todos)) {
+            const existingTodoIds = new Set(state.todos.map(t => t.id));
+            imported.todos.forEach(t => {
+              if (!existingTodoIds.has(t.id)) state.todos.push(t);
+            });
+          }
+          if (Array.isArray(imported.deadlockSessions) && imported.deadlockSessions.length > 0) {
+            const existingDlIds = new Set(state.deadlockSessions.map(d => d.id));
+            imported.deadlockSessions.forEach(d => {
+              if (!existingDlIds.has(d.id)) state.deadlockSessions.push(d);
+            });
+          }
+          saveState();
+          renderLogView();
+          renderQuickActionChips();
+          showToast("⬆️ Data backup JSON berhasil digabungkan!");
+        } catch (err) {
+          showToast("❌ File JSON tidak valid.");
+        }
+        event.target.value = "";
+      };
+      reader.readAsText(file);
+    }
+
+    function copyTextFallback(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      ta.style.top = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        const ok = document.execCommand("copy");
+        if (ok) showToast(successMsg);
+        else showToast("⚠️ Gagal menyalin otomatis.");
+      } catch (e) {
+        showToast("⚠️ Gagal menyalin otomatis.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /* =====================================================================
+       9. INITIALIZATION & VISIBILITY LISTENERS
+       ===================================================================== */
+    function initApp() {
+      loadState();
+      syncNowInputs();
+      selectDuration(state.selectedDuration || 20);
+      setReportStatus(state.reportStatus || "Ya");
+      document.getElementById("logDateFilter").value = todayLocalStr(new Date());
+      document.getElementById("todoDateInput").value = todayLocalStr(new Date());
+
+      updateLiveClock();
+      setInterval(updateLiveClock, 1000);
+
+      updateExecutionPhaseUI();
+      setInterval(() => {
+        if (state.activeTimer && !state.activeTimer.completed) {
+          updateExecutionPhaseUI();
+        }
+      }, 400);
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          updateLiveClock();
+          updateExecutionPhaseUI();
+          if (state.activeTimer && !state.activeTimer.completed) {
+            requestWakeLock();
+          }
+        }
+      });
+
+      window.addEventListener("focus", () => {
+        updateLiveClock();
+        updateExecutionPhaseUI();
+      });
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
