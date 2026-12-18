@@ -234,7 +234,27 @@ body.lock{overflow:hidden}
 <button data-a="tab" data-t="atur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Atur</button>
 </nav>
 
-<script type="application/json" id="def">{"v": 1, "steps": [{"id": "tidur", "tk": "fix", "at": "00:00", "lbl": "Semalam", "ti": "Tidur malam", "it": [], "nt": "Hari dimulai dari tidur semalam.", "rule": "sleep", "bm": true}, {"id": "subuh", "tk": "fix", "at": "04:45", "ti": "Bangun · Subuh berjamaah", "it": ["Shalat Subuh"], "rule": "subuh"}, {"id": "olahraga", "tk": "fix", "at": "05:05", "ti": "Olahraga 20 menit", "it": ["Pemanasan", "Olahraga"]}, {"id": "mandi", "tk": "fix", "at": "06:00", "ti": "Mandi · sarapan", "it": ["Mandi", "Sarapan"], "bm": true}, {"id": "fokus", "tk": "fix", "at": "07:30", "ti": "Fokus kerja", "it": [], "nt": "Jauhkan HP selama fokus."}, {"id": "zuhur", "tk": "pr", "p": "zuhur", "o": 0, "ti": "Zuhur + makan siang", "it": ["Shalat Zuhur", "Makan siang"], "rule": "makan"}, {"id": "fokus2", "tk": "pr", "p": "zuhur", "o": 30, "ti": "Lanjut fokus sampai Ashar", "it": []}, {"id": "ashar", "tk": "pr", "p": "ashar", "o": 0, "ti": "Ashar", "it": ["Shalat Ashar"]}, {"id": "pulang", "tk": "pr", "p": "ashar", "o": 20, "ti": "Rapikan & pulang", "it": ["Rapikan meja", "Catat progres hari ini"], "bm": true}, {"id": "maghrib", "tk": "fix", "at": "17:05", "ti": "Maghrib", "it": ["Shalat Maghrib"]}, {"id": "review", "tk": "pr", "p": "maghrib", "o": 15, "ti": "Review harian", "it": ["Catat pengeluaran", "Ceklis habit", "Catat ide"]}, {"id": "isya", "tk": "pr", "p": "isya", "o": 0, "ti": "Isya", "it": ["Shalat Isya"]}, {"id": "rumah", "tk": "pr", "p": "isya", "o": 20, "ti": "Rumah · beres-beres", "it": ["Beres-beres", "Siapkan untuk besok"], "bm": true}, {"id": "yoga", "tk": "fix", "at": "20:00", "lbl": "≤ 20.00", "ti": "Peregangan 10 menit", "it": [], "nt": "Hanya kalau belum jam 8 malam.", "opt": true}, {"id": "tutup", "tk": "fix", "at": "20:30", "ti": "Tutup hari", "it": ["Mandi", "Skincare", "Tutup hari (Close the Day)", "Isi refleksi"], "bm": true}]}</script>
+<script type="application/json" id="def">{"v":1,"steps":[
+{"id":"tidur","tk":"fix","at":"00:00","lbl":"Semalam","ti":"Tidur ≤ 21.30","it":[],"nt":"Hari dimulai dari tidur semalam.","rule":"sleep","bm":true},
+{"id":"tahajjud","tk":"fix","at":"01:00","ti":"Bangun · Tahajjud + belajar SKD","it":["Shalat Tahajjud","Belajar SKD 30 menit","Tidur lagi"],"du":60},
+{"id":"subuh","tk":"fix","at":"04:45","ti":"Bangun · Subuh di masjid","it":["Shalat Subuh di masjid"],"rule":"subuh"},
+{"id":"lapangan","tk":"fix","at":"05:05","ti":"Olahraga + Starting Day","it":["Keliling lapangan minimal 3 kali","Isi Starting Day"],"nt":"Setelah itu baru pulang ke rumah."},
+{"id":"bekal","tk":"fix","at":"05:40","ti":"Bekal high protein + quick clean","it":["Siapkan bekal high protein","Quick clean 10 menit"],"nt":"Dikerjakan barengan.","bm":true},
+{"id":"mandi","tk":"fix","at":"06:00","ti":"Mandi · skincare · grooming","it":["Mandi","Cuci pakaian lalu jemur (kalau waktunya cukup)","Skincare & grooming","Kirim foto ke LF"],"bm":true},
+{"id":"antar","tk":"fix","at":"07:00","ti":"Antar klien → kantor","it":["Antar klien","Absen di kantor"],"rule":"antar","bm":true},
+{"id":"grind1","tk":"fix","at":"07:30","ti":"Grind sampai Zuhur","it":[],"nt":"Kerjaan kantor / persiapan SKD-SKB / framework, dll."},
+{"id":"jemput","tk":"fix","at":"10:00","lbl":"10–11","ti":"Jemput klien","it":[],"nt":"Kalau hari ini ada jadwal jemput.","opt":true,"du":60},
+{"id":"zuhur","tk":"pr","p":"zuhur","o":0,"ti":"Zuhur di masjid + makan siang","it":["Shalat Zuhur di masjid","Makan siang"],"rule":"makan"},
+{"id":"grind2","tk":"pr","p":"zuhur","o":30,"ti":"Grind lanjut sampai Ashar","it":[],"nt":"Balik ke kantor atau stay di masjid."},
+{"id":"ashar","tk":"pr","p":"ashar","o":0,"ti":"Ashar di masjid","it":["Shalat Ashar di masjid"]},
+{"id":"pulang","tk":"pr","p":"ashar","o":20,"ti":"Kantor: beres-beres · absen 17.00","it":["Bersih-bersih / persiapan pulang","Absen jam 17.00"],"bm":true},
+{"id":"maghrib","tk":"fix","at":"17:05","ti":"Ke masjid · grind sampai Maghrib","it":["Grind / belajar sambil tunggu Maghrib","Shalat Maghrib di masjid"]},
+{"id":"review","tk":"pr","p":"maghrib","o":15,"ti":"Review sambil tunggu Isya","it":["Catat perkembangan project / workframe","Catat pengeluaran","Ceklis habit","Capture yang belum sempat di-capture"]},
+{"id":"isya","tk":"pr","p":"isya","o":0,"ti":"Isya di masjid → pulang","it":["Shalat Isya di masjid"]},
+{"id":"rumah","tk":"pr","p":"isya","o":20,"ti":"Rumah: quick clean · jemuran · makan","it":["Quick clean","Ambil jemuran pagi, lipat/simpan sambil makan","Siapkan bekal besok (rebus telur, dll.)"],"nt":"Supaya besok pagi lebih sat-set.","bm":true},
+{"id":"yoga","tk":"fix","at":"20:00","lbl":"≤ 20.00","ti":"Yoga 10 menit","it":[],"nt":"Hanya kalau belum jam 8 malam.","rule":"yoga","opt":true},
+{"id":"tutup","tk":"fix","at":"20:30","ti":"Mandi · skincare · tutup hari","it":["Mandi","Skincare","Tutup hari (Close the Day)","Isi refleksi Ideal Day"],"bm":true}
+]}</script>
 
 <script>
 // Penyimpanan lokal: meniru API db artefak agar aplikasi bisa jalan sebagai APK
@@ -335,7 +355,7 @@ const ST = {ok:'Selesai', adj:'Disesuaikan', miss:'Terlewat', na:'Tidak berlaku'
 const SYM = {ok:'✓', adj:'≈', miss:'✕', na:'–'};
 const RS = {jalan:'Berjalan', sendat:'Tersendat', henti:'Terhenti'};
 const TAGS = ['Waktu mepet','Capek / ngantuk','Urusan keluarga','Kerjaan','Cuaca','Lupa','Sengaja diganti'];
-const RULE = {sleep:'jam tidur dibandingkan target & batas', subuh:'jam bangun dicek terhadap iqamah Subuh', antar:'antar mama dulu atau absen dulu, tergantung jam', makan:'bekal siang atau batas beli makan', yoga:'hanya sebelum jam batas'};
+const RULE = {sleep:'jam tidur dibandingkan target & batas', subuh:'jam bangun dicek terhadap iqamah Subuh', antar:'antar klien dulu atau absen dulu, tergantung jam', makan:'bekal siang atau batas beli makan', yoga:'hanya sebelum jam batas'};
 
 const today0 = ymd(new Date());
 const S = {today:today0, sel:today0, tab:'peta', sheet:null, fx:null, open:{}, showNote:{}, edOpen:{}, draft:null, why:'', flash:'', flashAt:0,
@@ -449,8 +469,8 @@ function hintHtml(s, x) {
     if (s.tk !== 'pr' && w > iq) { t += ` Bangun ${fmt(w)} sudah lewat iqamah, jadi jamaah kemungkinan sudah selesai. Geser jam bangun di Atur kalau mau ikut jamaah.`; cls = 'warn'; }
   } else if (r === 'antar') {
     const b = hm(set.antar) ?? 440;
-    if (near) { cls = now < b ? 'go' : 'warn'; t = now < b ? `Masih sebelum ${fmt(b)} → antar mama dulu, baru ke kantor.` : `Sudah lewat ${fmt(b)} → absen dulu, pulang antar mama, lalu balik ke kantor.`; }
-    else t = `Sebelum ${fmt(b)}: antar mama dulu. Lewat ${fmt(b)} dan belum antar: absen dulu → antar mama → balik ke kantor.`;
+    if (near) { cls = now < b ? 'go' : 'warn'; t = now < b ? `Masih sebelum ${fmt(b)} → antar klien dulu, baru ke kantor.` : `Sudah lewat ${fmt(b)} → absen dulu, pulang antar klien, lalu balik ke kantor.`; }
+    else t = `Sebelum ${fmt(b)}: antar klien dulu. Lewat ${fmt(b)} dan belum antar: absen dulu → antar klien → balik ke kantor.`;
   } else if (r === 'yoga') {
     const b = hm(set.yoga) ?? 1200;
     if (near) { cls = now < b ? 'go' : 'warn'; t = now < b ? `Masih sebelum ${fmt(b)} → yoga 10 menit dulu, baru mandi.` : `Sudah lewat ${fmt(b)} → lewati yoga (tandai Tidak berlaku), lanjut mandi.`; }
@@ -520,7 +540,7 @@ function stepHtml(s, i, x) {
 }
 // Peta petualangan
 const DEFI = Object.fromEntries(DEF.steps.map(s => [s.id, s]));
-const SH = {};
+const SH = {tidur:'Tidur', tahajjud:'Tahajjud', subuh:'Subuh', lapangan:'Lapangan', bekal:'Bekal', mandi:'Mandi', antar:'Antar klien', grind1:'Grind pagi', jemput:'Jemput', zuhur:'Zuhur', grind2:'Grind siang', ashar:'Ashar', pulang:'Absen', maghrib:'Masjid', review:'Review', isya:'Isya', rumah:'Rumah', yoga:'Yoga', tutup:'Tutup hari'};
 function short(s) {
   if (s.sh) return String(s.sh);
   const df = DEFI[s.id]; if (df && df.ti === s.ti && SH[s.id]) return SH[s.id];
@@ -531,23 +551,27 @@ function short(s) {
   return o.length > 12 ? o.slice(0, 11) + '…' : o;
 }
 const LORE = {
-  tidur:{k:/tidur/i, m:'Kabut Begadang', c:'#8a78e0', f:'mencuri jam istirahatmu kalau begadang.', q:'Tidur sebelum {sleepMax} supaya besok segar.'},
+  tidur:{k:/tidur/i, m:'Kabut Begadang', c:'#8a78e0', f:'mencuri jatah Tahajjud kalau kamu begadang.', q:'Tidur paling lambat {sleepMax} supaya Tahajjud aman.'},
+  tahajjud:{k:/tahajjud|qiyam/i, m:'Monster Kasur', c:'#c06bd6', f:'menahanmu di selimut dengan bisikan “lima menit lagi”.', q:'Bangkit dari selimut, Tahajjud, lalu SKD 30 menit!'},
   subuh:{k:/subuh/i, m:'Kabut Kantuk', c:'#8790b5', f:'menyelimuti mata sebelum adzan.', q:'Bangun, wudhu, dan sampai di masjid sebelum iqamah.'},
-  olahraga:{k:/olahraga|pemanasan|lari|jalan/i, m:'Si Mager', c:'#9b7be0', f:'makin lemah di tiap menit diam.', q:'Gerak 20 menit, lalu lanjut hari ini.'},
-  mandi:{k:/mandi|sarapan/i, m:'Monster Kusut', c:'#5fb070', f:'mau bikin kamu berangkat kucel.', q:'Mandi dan sarapan sebelum mulai kerja.'},
-  fokus:{k:/fokus|kerja|belajar/i, m:'Zombi Scroll', c:'#4fae86', f:'merayap keluar dari HP setiap kamu lengah.', q:'Fokus satu blok tanpa HP.'},
-  zuhur:{k:/zuhur|makan siang/i, m:'Si Boros', c:'#e3a43a', f:'senang kalau makan siang lewat batas.', q:'Zuhur dan makan siang, jangan lewat {lunch}.'},
-  fokus2:{k:/lanjut fokus/i, m:'Zombi Scroll', c:'#4fae86', f:'datang lagi, gelombang kedua.', q:'Lanjut fokus sampai Ashar.'},
-  ashar:{k:/ashar/i, m:'Hantu Nanti-Dulu', c:'#98a2c6', f:'berbisik “sebentar lagi”.', q:'Jangan ditunda, Ashar sekarang.'},
-  pulang:{k:/pulang|beres/i, m:'Debu Markas', c:'#b39a77', f:'menumpuk kalau tempat kerja tidak dirapikan.', q:'Rapikan meja, catat progres, lalu siap pulang.'},
-  maghrib:{k:/maghrib/i, m:'Zombi Scroll', c:'#4fae86', f:'makin kuat menjelang senja.', q:'Shalat Maghrib tepat waktu.'},
-  review:{k:/review|catat/i, m:'Si Lupa', c:'#78a0d8', f:'menghapus jejak hari ini kalau tidak dicatat.', q:'Catat pengeluaran, ceklis habit, dan ide.'},
-  isya:{k:/isya/i, m:'', c:'', f:'', q:'Isya, lalu pulang.'},
-  rumah:{k:/rumah|beres-beres|besok/i, m:'Tumpukan Cucian', c:'#66a3b8', f:'menggunung kalau dibiarkan.', q:'Beres-beres dan siapkan untuk besok.'},
-  yoga:{k:/yoga|peregangan|stretch/i, m:'', c:'', f:'', q:'Level bonus! Peregangan 10 menit, hanya kalau belum {yoga}.'},
-  tutup:{k:/tutup hari|close the day/i, m:'Kabut Begadang', c:'#8a78e0', f:'boss terakhir yang menyerang lewat {sleepMax}.', q:'Boss terakhir! Mandi, tutup hari, isi refleksi, lalu tidur.'}
+  lapangan:{k:/lapangan|olahraga|lari|jalan pagi/i, m:'Si Mager', c:'#9b7be0', f:'makin lemah di tiap putaran.', q:'Tiga putaran lapangan, lalu isi Starting Day.'},
+  bekal:{k:/bekal/i, m:'Si Boros', c:'#e3a43a', f:'menunggu kamu lapar tanpa bekal di jam makan siang.', q:'Racik bekal high protein sambil quick clean 10 menit.'},
+  mandi:{k:/mandi|grooming|skincare/i, m:'Monster Kusut', c:'#5fb070', f:'mau bikin kamu berangkat kucel.', q:'Cepat mandi, skincare, grooming, lalu kirim foto ke LF!'},
+  antar:{k:/antar/i, m:'Jam Pasir', c:'#df7d4a', f:'butirnya habis jam {antar}.', q:'Sebelum {antar} antar klien dulu; lewat dari itu, absen dulu.'},
+  grind1:{k:/grind|fokus|kerja/i, m:'Zombi Scroll', c:'#4fae86', f:'merayap keluar dari HP setiap kamu lengah.', q:'Fokus grind: kantor, SKD-SKB, framework. Jauhkan HP.'},
+  jemput:{k:/jemput/i, m:'', c:'', f:'', q:'Misi sampingan: jemput klien, lalu balik grind.'},
+  zuhur:{k:/zuhur|makan siang/i, m:'Si Boros', c:'#e3a43a', f:'senang kalau makan siang lewat batas.', q:'Zuhur di masjid. Makan siang maksimal {lunch}.'},
+  grind2:{k:/grind/i, m:'Zombi Scroll', c:'#4fae86', f:'datang lagi, gelombang kedua.', q:'Grind lagi di kantor atau masjid sampai Ashar.'},
+  ashar:{k:/ashar/i, m:'Hantu Nanti-Dulu', c:'#98a2c6', f:'berbisik “sebentar lagi”.', q:'Jangan ditunda, Ashar di masjid sekarang.'},
+  pulang:{k:/absen|beres/i, m:'Debu Markas', c:'#b39a77', f:'menumpuk kalau kantor tidak dirapikan.', q:'Rapikan kantor, siap-siap pulang, absen tepat 17.00.'},
+  maghrib:{k:/maghrib/i, m:'Zombi Scroll', c:'#4fae86', f:'makin kuat menjelang senja.', q:'Bertahan di masjid, grind sampai Maghrib.'},
+  review:{k:/review|catat/i, m:'Si Lupa', c:'#78a0d8', f:'menghapus jejak hari ini kalau tidak dicatat.', q:'Catat project, pengeluaran, ceklis habit, dan capture.'},
+  isya:{k:/isya/i, m:'', c:'', f:'', q:'Isya di masjid, lalu pulang ke markas.'},
+  rumah:{k:/jemuran|quick clean|rumah/i, m:'Tumpukan Cucian', c:'#66a3b8', f:'menggunung kalau jemuran dibiarkan.', q:'Quick clean, angkat jemuran, lipat sambil makan, siapkan bekal besok.'},
+  yoga:{k:/yoga|stretch|peregangan/i, m:'', c:'', f:'', q:'Level bonus! Yoga 10 menit, hanya kalau belum {yoga}.'},
+  tutup:{k:/tutup hari|close the day/i, m:'Kabut Begadang', c:'#8a78e0', f:'boss terakhir yang menyerang lewat {sleepMax}.', q:'Boss terakhir! Mandi, skincare, tutup hari, isi refleksi, lalu tidur.'}
 };
-const LORDER = ['tutup','subuh','ashar','maghrib','isya','zuhur','yoga','olahraga','mandi','fokus2','fokus','pulang','rumah','review','tidur'];
+const LORDER = ['tutup','tahajjud','subuh','ashar','maghrib','isya','zuhur','yoga','jemput','antar','bekal','mandi','lapangan','review','rumah','pulang','grind1','tidur'];
 const GEN = [['Si Mager','#9b7be0'],['Zombi Scroll','#4fae86'],['Hantu Nanti-Dulu','#98a2c6'],['Monster Kasur','#c06bd6']];
 function lore(s, set) {
   const ti = String(s.ti || '');
@@ -755,7 +779,7 @@ function vAtur() {
   h += `<label class="lab" for="s-city">Kota / kabupaten</label><select id="s-city" data-a="scity">${CITIES.map(c => `<option${c[0] === set.city ? ' selected' : ''}>${esc(c[0])}</option>`).join('')}<option value="__"${ci < 0 ? ' selected' : ''}>Lainnya (isi koordinat)</option></select>`;
   if (ci < 0) h += `<div class="two"><div><label class="lab" for="s-lat">Lintang</label><input id="s-lat" inputmode="decimal" data-a="sf" data-f="lat" value="${esc(set.lat)}"></div><div><label class="lab" for="s-lng">Bujur</label><input id="s-lng" inputmode="decimal" data-a="sf" data-f="lng" value="${esc(set.lng)}"></div></div>`;
   h += `<div class="two"><div><label class="lab" for="s-corr">Koreksi (± menit)</label><input id="s-corr" type="number" inputmode="numeric" data-a="sf" data-f="corr" value="${+set.corr || 0}"></div><div><label class="lab" for="s-iq">Adzan → iqamah (menit)</label><input id="s-iq" type="number" inputmode="numeric" data-a="sf" data-f="iq" value="${+set.iq || 0}"></div></div>`;
-  h += `<h2 class="h">Batas &amp; aturan</h2><div class="two"><div><label class="lab" for="s-antar">Batas jam pertama (opsional)</label><input id="s-antar" type="time" data-a="sf" data-f="antar" value="${esc(set.antar)}"></div><div><label class="lab" for="s-lunch">Maks beli makan siang (Rp)</label><input id="s-lunch" type="number" inputmode="numeric" step="1000" data-a="sf" data-f="lunch" value="${+set.lunch || 0}"></div></div>`;
+  h += `<h2 class="h">Batas &amp; aturan</h2><div class="two"><div><label class="lab" for="s-antar">Antar klien dulu kalau sebelum</label><input id="s-antar" type="time" data-a="sf" data-f="antar" value="${esc(set.antar)}"></div><div><label class="lab" for="s-lunch">Maks beli makan siang (Rp)</label><input id="s-lunch" type="number" inputmode="numeric" step="1000" data-a="sf" data-f="lunch" value="${+set.lunch || 0}"></div></div>`;
   h += `<div class="two"><div><label class="lab" for="s-yoga">Yoga hanya sebelum</label><input id="s-yoga" type="time" data-a="sf" data-f="yoga" value="${esc(set.yoga)}"></div><div><label class="lab" for="s-sleepT">Target tidur</label><input id="s-sleepT" type="time" data-a="sf" data-f="sleepT" value="${esc(set.sleepT)}"></div></div>`;
   h += `<div class="two"><div><label class="lab" for="s-sleepMax">Paling lambat tidur</label><input id="s-sleepMax" type="time" data-a="sf" data-f="sleepMax" value="${esc(set.sleepMax)}"></div><div></div></div>`;
   h += '<h2 class="h">Cadangan</h2><p class="mut sm">Catatanmu tersimpan otomatis dan hanya terbaca olehmu. Salin datanya kalau mau dipindah ke aplikasi lain.</p><button class="btn" data-a="backup">Salin semua data (JSON)</button>';
