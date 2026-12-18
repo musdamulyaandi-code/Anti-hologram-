@@ -1,0 +1,6 @@
+{
+  "appId": "com.musdamulyaandi.idealday",
+  "appName": "Ideal Day",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

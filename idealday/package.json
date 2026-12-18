@@ -1,0 +1,11 @@
+{
+  "name": "idealday",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ideal Day - rutinitas harian (APK lewat Capacitor)",
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/cli": "^6.0.0"
+  }
+}

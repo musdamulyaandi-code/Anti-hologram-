@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ideal Day</title>
+<meta name="claude:search" content="Aplikasi rutinitas harian Ideal Day yang memandu hari langkah demi langkah dari Tahajjud dini hari sampai tidur, berpatokan pada lima waktu shalat yang dihitung otomatis. Tiap langkah ditandai sesuai, disesuaikan atau terlewat beserta catatan penyesuaian, lalu refleksi akhir hari mengumpulkan usulan perubahan untuk versi template berikutnya. Ada peta petualangan bergaya game: jalur level berliku dari malam ke malam, karakter lentera yang berjalan di langkah sekarang, monster yang mendekat saat waktu habis, dan narasi misi. Disebut juga daily planner, habit tracker, jadwal harian, checklist rutinitas, quest map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf5ee,#121320);--card:light-dark(#fffdfa,#1b1c2c);--ink:light-dark(#1e1b2d,#efeae3);--mut:light-dark(#686275,#a9a3b5);--line:light-dark(#e6dccd,#2e2f43);--soft:light-dark(#f1e9dd,#24253b);--nite:#1f2148;--acc:#ff7a5c;--ok:light-dark(#0c8059,#47cf99);--adj:light-dark(#9c6700,#f4be47);--miss:light-dark(#bf352c,#ff8177);--na:light-dark(#77718a,#9a94a8);--on:light-dark(#fff,#0b1a13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.45}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.n{font-family:"Courier Prime",ui-monospace,Menlo,monospace;font-weight:700}
+.wrap{max-width:760px;margin:0 auto}.mut{color:var(--mut)}.sm{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+claude-header{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px max(16px,env(safe-area-inset-right)) 6px max(16px,env(safe-area-inset-left));background:var(--nite);color:#f5f0e8;border-bottom:1px solid #ffffff14}
+.brand{margin-right:auto;display:flex;align-items:baseline;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.01em}
+#sync{font-size:13px;font-weight:500;color:#c4bed6}#sync.err{color:#ffb4a8}
+</style>
+<claude-header><div class="brand">Ideal Day <span id="sync">Memuat…</span></div></claude-header>
+
+<style>
+.band{background:var(--nite);color:#f5f0e8;padding:10px max(16px,env(safe-area-inset-right)) 22px max(16px,env(safe-area-inset-left))}
+.band .kick{margin:12px 0 0;font-size:14px;font-weight:600;color:#cbc4dc}
+.band h1{margin:4px 0 10px;font-size:clamp(28px,7.4vw,44px);line-height:1.06;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.band .big{font-size:1.2em;letter-spacing:-.03em}
+.band .sub{margin:6px 0 0;font-size:15px;color:#ddd7e8}
+.band .hint{margin:4px 0 10px;padding:9px 12px;border-radius:12px;background:#ffffff14;font-size:15px;color:#efe9f6}
+.band .hint.warn{background:#ffc94d2e;color:#ffe3a6}.band .hint.go{background:#36d39a29;color:#c2f5dd}
+.drow{display:flex;align-items:center;gap:8px}
+.ib{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid #ffffff2e;background:#ffffff10;color:#fff;font-size:26px;line-height:1}
+.dlbl{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:15px;line-height:1.3}
+.dlbl span{font-size:13px;font-weight:700;color:#ffb5a3}
+.lnk{background:none;border:0;padding:8px 0;min-height:36px;color:var(--acc);font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px;text-align:left}
+.hq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+.hq button{min-height:48px;padding:6px;border-radius:12px;border:1.5px solid #ffffff3d;background:#ffffff0f;color:#fff;font-weight:700;font-size:15px;line-height:1.2}
+.hq button.ok{background:#f5f0e8;border-color:#f5f0e8;color:#1f2148}
+.done{margin:10px 0 4px;font-size:15px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.next{margin:10px 0 0;font-size:15px;color:#ddd7e8}.next .n{color:#fff}
+.rib{position:relative;height:48px;margin:18px 0 4px;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px #ffffff26}
+.rib i{position:absolute;bottom:0;transform:translateX(-50%)}
+.rib .bar{width:4px;height:54%;border-radius:2px 2px 0 0;box-shadow:0 0 0 1px #00000052}
+.bar.ok{background:#36d39a}.bar.adj{background:#ffc94d}.bar.miss{background:#ff6b5f}.bar.na{background:#cfc9dc}.bar.un{background:#ffffffc0;height:28%}
+.rib .tick{top:0;width:1px;background:#ffffff99}
+.rib .now{top:0;width:3px;background:var(--acc);box-shadow:0 0 0 2px #1f2148}
+.hrs{display:flex;justify-content:space-between;font:700 13px/1 "Courier Prime",ui-monospace,monospace;color:#bab3cd}
+.prs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:14px 0 0}
+.prs span{display:flex;flex-direction:column;align-items:center;padding:6px 2px 8px;border-radius:10px}
+.prs small{font-size:13px;color:#cbc4dc}.prs b{font-size:17px}
+.prs .on{background:#ffffff17;box-shadow:inset 0 -3px 0 var(--acc)}
+.pnext{margin:6px 0 0;text-align:center;font-size:14px;color:#ddd7e8}
+.prog{margin-top:16px}.prog p{margin:8px 0 0;font-size:14px;color:#ddd7e8}
+.pbar{display:flex;height:8px;border-radius:6px;overflow:hidden;background:#ffffff26}.pbar i{display:block;height:100%}
+.pbar .ok{background:#36d39a}.pbar .adj{background:#ffc94d}.pbar .miss{background:#ff6b5f}.pbar .na{background:#9d97ab}
+.pbar.lite{background:var(--soft)}.pbar.lite .ok{background:var(--ok)}.pbar.lite .adj{background:var(--adj)}.pbar.lite .miss{background:var(--miss)}.pbar.lite .na{background:var(--na)}
+</style>
+
+<style>
+.pad{padding:6px max(16px,env(safe-area-inset-right)) 140px max(16px,env(safe-area-inset-left))}
+.h{display:block;margin:28px 0 10px;font-size:20px;font-weight:800;letter-spacing:-.01em;line-height:1.25}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:14px 0 4px;padding:4px;border-radius:14px;background:var(--soft)}
+.seg button{min-height:44px;padding:6px;border:0;border-radius:10px;background:none;font-weight:700;font-size:14.5px;line-height:1.2;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px #00000024}
+.mode-x{margin:6px 2px 0;font-size:14px;color:var(--mut)}
+.intro{margin:14px 0 0;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.intro b{display:block;margin-bottom:6px}.intro ol{margin:0;padding-left:20px;font-size:15px}.intro li{margin:3px 0}
+.ph{margin:24px 2px 6px;font-size:14px;font-weight:800;color:var(--mut)}
+.st{margin:8px 0;border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+.st.cur{border-color:var(--acc);box-shadow:0 0 0 2px #ff7a5c40}
+.sh{display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:58px;padding:12px 12px 12px 14px;border:0;background:none;text-align:left}
+.tm{display:flex;flex-direction:column;line-height:1.15}.tm b{font-size:17px;white-space:nowrap}.tm small{margin-top:2px;font-size:13px;color:var(--mut)}
+.tt{font-size:16px;font-weight:650;line-height:1.3}
+.st.s-ok:not(.open) .tt,.st.s-na:not(.open) .tt{color:var(--mut)}
+.bm,.op{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-style:normal;font-size:13px;font-weight:700;vertical-align:1px;white-space:nowrap}
+.bm{background:light-dark(#e9e4fb,#2e2a55);color:light-dark(#3b2f8f,#d2c9ff)}.op{background:var(--soft);color:var(--mut);font-weight:600}
+.chip{display:inline-block;padding:3px 9px;border-radius:999px;font-style:normal;font-size:13px;font-weight:700;white-space:nowrap}
+.chip.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.chip.adj,.chip.late{background:color-mix(in srgb,var(--adj) 17%,transparent);color:var(--adj)}
+.chip.miss{background:color-mix(in srgb,var(--miss) 15%,transparent);color:var(--miss)}
+.chip.na{background:var(--soft);color:var(--na)}.chip.now{background:var(--acc);color:#1d1230}
+.band .chip.ok{background:#36d39a38;color:#a6f2cf}.band .chip.adj{background:#ffc94d38;color:#ffe3a6}.band .chip.miss{background:#ff6b5f38;color:#ffc1ba}.band .chip.na{background:#ffffff1f;color:#ddd7e8}
+.sb{padding:0 14px 14px}
+.nt{margin:0 0 10px;font-size:15px;color:var(--mut)}
+.hint{margin:0 0 10px;padding:9px 12px;border-radius:12px;background:var(--soft);font-size:15px}
+.hint.warn{background:color-mix(in srgb,var(--adj) 16%,transparent)}.hint.go{background:color-mix(in srgb,var(--ok) 13%,transparent)}
+.its{list-style:none;margin:0 0 8px;padding:0}
+.its label{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:9px 2px;font-size:15.5px;line-height:1.35}
+.its input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--ok)}
+.its input:checked+span{color:var(--mut);text-decoration:line-through}
+.sts{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px;margin:6px 0 4px}
+.sbtn{min-height:46px;padding:6px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;font-size:14.5px;line-height:1.2}
+.sbtn.ok[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:var(--on)}
+.sbtn.adj[aria-pressed=true]{background:var(--adj);border-color:var(--adj);color:light-dark(#fff,#1d1400)}
+.sbtn.miss[aria-pressed=true]{background:var(--miss);border-color:var(--miss);color:light-dark(#fff,#2a0805)}
+.sbtn.na[aria-pressed=true]{background:var(--na);border-color:var(--na);color:light-dark(#fff,#111)}
+.adjp{margin-top:8px}
+.lab{display:block;margin:12px 0 6px;font-size:14px;font-weight:700;color:var(--mut)}
+textarea,input:not([type=checkbox]),select{width:100%;min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-size:16px;line-height:1.45}
+textarea{resize:vertical}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{min-height:44px;padding:6px 13px;border-radius:999px;border:1.5px solid var(--line);background:none;font-size:14px;font-weight:600}
+.tag[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.rpin{display:flex;align-items:center;gap:8px}.rpin span{font-weight:700;color:var(--mut)}
+.due,.note{display:block;width:100%;margin:12px 0 0;padding:12px 14px;border-radius:14px;text-align:left;font-size:15px;line-height:1.4}
+.due{min-height:46px;border:1.5px dashed var(--adj);background:color-mix(in srgb,var(--adj) 9%,transparent);font-weight:700}
+.note{border:1px solid var(--line);background:var(--card)}
+.btn{min-height:46px;padding:10px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:15px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1d1230}.btn.ghost{background:none}.btn.danger{color:var(--miss)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.acts.sm{margin:10px 0 0}.acts.sm .btn{min-height:44px;padding:8px 12px;font-size:14px}
+.cta{margin:26px 0 0}.cta .btn{width:100%}
+</style>
+<style>
+.hud{padding-top:9px;padding-bottom:9px}
+.hudin{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;font:600 14px/1.3 "Fredoka","Plus Jakarta Sans",sans-serif;color:#e7e1f3}.hudin b{color:#fff}
+.map{position:relative;overflow:hidden;background-color:#171935}
+.mapin{position:relative;height:430px}
+.stars{position:absolute;inset:0;pointer-events:none;background:radial-gradient(1.6px 1.6px at 8% 10%,#fff 60%,transparent 62%),radial-gradient(1.4px 1.4px at 31% 4%,#fffc 60%,transparent 62%),radial-gradient(1.8px 1.8px at 63% 8%,#fff 60%,transparent 62%),radial-gradient(1.3px 1.3px at 88% 13%,#fffb 60%,transparent 62%),radial-gradient(1.5px 1.5px at 20% 96%,#fffb 60%,transparent 62%),radial-gradient(1.7px 1.7px at 74% 93%,#fff 60%,transparent 62%),radial-gradient(1.3px 1.3px at 94% 86%,#fffa 60%,transparent 62%)}
+.road{position:absolute;left:0;top:0;width:100%;overflow:visible}
+.road path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.road .r0{stroke:#11133a70;stroke-width:22}.road .r1{stroke:#fff2dbeb;stroke-width:16}.road .r2{stroke:#2b2a5a5c;stroke-width:2;stroke-dasharray:2 9}.road .rp{stroke:#ffcd52;stroke-width:7}
+.nd,.flag{position:absolute;width:25%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;border:0;background:none;color:#fff;font-family:"Fredoka","Plus Jakarta Sans",sans-serif}
+.flag{pointer-events:none}.flag .fl{width:40px;height:40px}.flag .fl svg{display:block}
+.ball{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:3px solid #1f2148;background:#fffdf7;color:#1f2148;box-shadow:0 3px 0 #1f214899;font-size:16px}
+.nd.s-ok .ball{background:#22b07d;border-color:#0d6a49;color:#fff}.nd.s-adj .ball{background:#f2b53d;border-color:#946200;color:#2a1a00}
+.nd.s-miss .ball{background:#e2543f;border-color:#8c281d;color:#fff}.nd.s-na .ball{background:#bcb6cb;border-color:#6d687e;color:#2a2640}
+.nd.cur .ball{border-color:#ff7a5c;box-shadow:0 0 0 4px #ff7a5c59,0 3px 0 #1f214899}
+.nd.cur .ball::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:3px solid #ff7a5c;animation:pulse 1.6s ease-out infinite}
+.shd{position:absolute;right:-7px;bottom:-6px;width:15px;height:17px}
+.bang{position:absolute;top:-8px;right:-8px;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;border:2px solid #1f2148;background:#ffc94d;color:#2a1a00;font-style:normal;font-weight:700;font-size:13px;animation:wig 1s ease-in-out infinite}
+.lb{display:flex;flex-direction:column;align-items:center;max-width:96%;padding:1px 7px 2px;border-radius:8px;background:#14163dd1;line-height:1.15}
+.lb b{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13.5px;font-weight:600}
+.lb i{font-style:normal;font-size:13px;font-weight:700;color:#d2cbe5}
+.nd.cur .lb{background:#ff7a5c;color:#1d1230}.nd.cur .lb i{color:#3d1f2a}
+.nd.s-ok .lb b,.nd.s-adj .lb b,.nd.s-na .lb b{text-decoration:line-through;text-decoration-thickness:2px}
+.nd.s-ok .lb{color:#8ff0c4}.nd.s-adj .lb{color:#ffe09c}.nd.s-na .lb{color:#cdc8da}.nd.s-miss .lb{color:#ffb2a8}
+.nd.s-ok .lb i,.nd.s-adj .lb i,.nd.s-na .lb i,.nd.s-miss .lb i{color:inherit;opacity:.85}
+.mmini{position:absolute;top:-12px;left:calc(50% + 10px);width:25px;pointer-events:none}.mmini svg{display:block}
+.mc{position:absolute;z-index:2;width:38px;transform:translate(-118%,-22%);pointer-events:none}.mc svg{display:block;animation:bob 1.8s ease-in-out infinite}
+.mc .z{position:absolute;top:-16px;right:-4px;font:700 16px "Fredoka",sans-serif;font-style:normal;color:#fff;animation:zz 2s ease-in-out infinite}
+.mon{position:absolute;z-index:2;width:36px;transform:translate(-50%,-62%);pointer-events:none}.mon svg{display:block;animation:wob 1.3s ease-in-out infinite}.mon.near svg{animation:shake .35s linear infinite}
+.xpf{position:absolute;top:-20px;left:50%;font:700 15px "Fredoka",sans-serif;font-style:normal;color:#ffe27a;text-shadow:0 2px 0 #1f2148;animation:rise 1.4s ease-out forwards;pointer-events:none;white-space:nowrap}
+.nd.pop .ball{animation:pop .55s ease-out}
+.dlg{position:sticky;bottom:calc(61px + env(safe-area-inset-bottom));z-index:6;padding:0 max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left))}
+.dlgin{margin-top:-4px;padding:10px 12px;border:2px solid #ffcd52;border-radius:18px;background:#191b40;color:#f5f0e8;box-shadow:0 10px 30px #00000066}
+.wave{margin:0 0 8px;padding:4px 10px;border-radius:999px;background:#e2543f;color:#fff;font:700 14px "Fredoka",sans-serif;text-align:center;animation:wavep 1s ease-in-out infinite}
+.drow2{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start}.por svg{display:block;width:44px}
+.who{display:inline-block;padding:1px 9px;border-radius:999px;background:#ffcd52;color:#1d1230;font:700 13px "Fredoka",sans-serif}
+.say{margin:4px 0 0;font:500 15.5px/1.38 "Fredoka","Plus Jakarta Sans",sans-serif}
+.dact{display:flex;align-items:center;gap:8px;margin-top:10px}
+.dact .btn{min-height:46px;padding:8px 12px}.dact .pri{flex:1;font:700 16px "Fredoka","Plus Jakarta Sans",sans-serif}
+.btn.ghost2{background:none;border-color:#ffffff47;color:#fff}
+.ib2{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:12px;border:1.5px solid #ffffff3d;background:none;color:#fff}
+.ib2 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.shbg{position:fixed;inset:0;z-index:20;background:#0000009c}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:86vh;overflow-y:auto;padding:14px max(16px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));border-radius:22px 22px 0 0;background:var(--card);box-shadow:0 -10px 40px #00000059;animation:up .25s ease-out}
+.sheet>*{max-width:720px;margin-left:auto;margin-right:auto}
+.shtop{display:flex;align-items:center;gap:10px}
+.lvl{padding:3px 10px;border-radius:999px;background:var(--nite);color:#ffcd52;font:700 14px "Fredoka",sans-serif}
+.ib3{margin-left:auto;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:none;font-size:18px}
+.sheet h2{margin:10px 0 8px;font-size:22px;line-height:1.2}
+.foe{display:flex;gap:12px;align-items:center;margin:0 0 12px;padding:10px 12px;border-radius:14px;background:var(--soft);font-size:15px;line-height:1.4}.foe .mm{flex:none;width:40px}.foe .mm svg{display:block}
+body.lock{overflow:hidden}
+@keyframes pulse{0%{transform:scale(.85);opacity:1}100%{transform:scale(1.35);opacity:0}}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes wob{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes shake{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+@keyframes wig{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@keyframes pop{40%{transform:scale(1.3)}}
+@keyframes rise{0%{opacity:0;transform:translate(-50%,6px)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-26px)}}
+@keyframes zz{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-5px)}}
+@keyframes wavep{50%{transform:scale(1.03)}}
+@keyframes up{from{transform:translateY(30px);opacity:.5}}
+</style>
+<main id="app"></main>
+
+<style>
+.mel,.us{margin:8px 0;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.mel p,.us p{margin:0 0 8px}.mel .seg{margin:4px 0 0}
+.mt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mn{font-size:15px}.mtg{font-size:14px;color:var(--mut)}
+.st3 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.st3 i{display:block;width:10px;height:10px;border-radius:50%}
+.r-jalan i{background:var(--ok)}.r-sendat i{background:var(--adj)}.r-henti i{background:var(--miss)}
+.st3 small{font-size:13px;font-weight:700;color:var(--acc)}
+.top{list-style:none;margin:0;padding:0}.top li{display:flex;flex-direction:column;padding:10px 0;border-bottom:1px solid var(--line)}.top li span{font-size:14px;color:var(--mut)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.grid{border-collapse:separate;border-spacing:2px;font-size:13px}
+.grid th{padding:0 0 4px;font-weight:600;color:var(--mut);text-align:center;vertical-align:bottom}
+.grid th:first-child,.grid td:first-child{text-align:left}.grid th small,.grid th b{display:block;line-height:1.2}
+.grid td:first-child{min-width:98px;max-width:150px;padding-right:6px;font-size:13.5px;line-height:1.25}
+.cell{display:grid;place-items:center;width:29px;height:29px;border-radius:8px;background:var(--soft);color:var(--mut);font-style:normal;font-weight:800;font-size:15px}
+.cell.ok{background:var(--ok);color:var(--on)}.cell.adj{background:var(--adj);color:light-dark(#fff,#1d1400)}.cell.miss{background:var(--miss);color:light-dark(#fff,#2a0805)}.cell.na{color:var(--na)}
+.days{list-style:none;margin:0;padding:0}
+.days button{display:grid;gap:7px;width:100%;margin:8px 0;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);text-align:left}
+.dd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:16px}
+.rs{padding:2px 9px;border-radius:999px;font-style:normal;font-size:13px;font-weight:700}
+.rs.r-jalan{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}.rs.r-sendat{background:color-mix(in srgb,var(--adj) 17%,transparent);color:var(--adj)}.rs.r-henti{background:color-mix(in srgb,var(--miss) 15%,transparent);color:var(--miss)}
+.dn{font-size:14px;color:var(--mut)}.dx{font-size:14px}
+.ed{list-style:none;margin:0;padding:0}
+.er{margin:6px 0;border:1px solid var(--line);border-radius:14px;background:var(--card)}.er.open{border-color:var(--ink)}
+.eh{display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:52px;padding:10px 12px;border:0;background:none;text-align:left;font-size:15.5px;font-weight:600}
+.eh b{white-space:nowrap}.ef{padding:0 12px 14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.chk{display:grid;margin-top:8px}.chk label{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.draft{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom));z-index:5;margin:16px 0;padding:12px 14px;border:2px solid var(--acc);border-radius:16px;background:var(--card);box-shadow:0 10px 28px #00000030}
+.draft p{margin:0}.draft .lab{margin-top:8px}
+.vers{list-style:none;margin:0;padding:0}
+.vers li{display:flex;gap:10px;align-items:center;flex-wrap:wrap;min-height:48px;padding:8px 0;border-bottom:1px solid var(--line)}.vers li span{flex:1;font-size:15px}
+.cnt{display:inline-grid;place-items:center;min-width:28px;height:28px;margin-left:6px;padding:0 8px;border-radius:999px;background:var(--acc);color:#1d1230;font-size:14px;vertical-align:2px}
+.modal{position:fixed;inset:0;z-index:30;display:grid;place-items:end center;padding:16px;background:#00000080}
+.modal>div{width:min(560px,100%);padding:16px;border-radius:18px;background:var(--card)}
+</style>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:9;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);background:var(--card);border-top:1px solid var(--line)}
+.tabs button{min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 2px;border:0;background:none;font-size:13px;font-weight:700;color:var(--mut)}
+.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current=page]{color:var(--ink)}.tabs button[aria-current=page] svg{stroke:var(--acc)}
+</style>
+<nav class="tabs" id="tabs" aria-label="Menu">
+<button data-a="tab" data-t="peta" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Peta</button>
+<button data-a="tab" data-t="hari"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Hari ini</button>
+<button data-a="tab" data-t="ref"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Refleksi</button>
+<button data-a="tab" data-t="riw"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Riwayat</button>
+<button data-a="tab" data-t="atur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Atur</button>
+</nav>
+
+<script type="application/json" id="def">{"v": 1, "steps": [{"id": "tidur", "tk": "fix", "at": "00:00", "lbl": "Semalam", "ti": "Tidur malam", "it": [], "nt": "Hari dimulai dari tidur semalam.", "rule": "sleep", "bm": true}, {"id": "subuh", "tk": "fix", "at": "04:45", "ti": "Bangun · Subuh berjamaah", "it": ["Shalat Subuh"], "rule": "subuh"}, {"id": "olahraga", "tk": "fix", "at": "05:05", "ti": "Olahraga 20 menit", "it": ["Pemanasan", "Olahraga"]}, {"id": "mandi", "tk": "fix", "at": "06:00", "ti": "Mandi · sarapan", "it": ["Mandi", "Sarapan"], "bm": true}, {"id": "fokus", "tk": "fix", "at": "07:30", "ti": "Fokus kerja", "it": [], "nt": "Jauhkan HP selama fokus."}, {"id": "zuhur", "tk": "pr", "p": "zuhur", "o": 0, "ti": "Zuhur + makan siang", "it": ["Shalat Zuhur", "Makan siang"], "rule": "makan"}, {"id": "fokus2", "tk": "pr", "p": "zuhur", "o": 30, "ti": "Lanjut fokus sampai Ashar", "it": []}, {"id": "ashar", "tk": "pr", "p": "ashar", "o": 0, "ti": "Ashar", "it": ["Shalat Ashar"]}, {"id": "pulang", "tk": "pr", "p": "ashar", "o": 20, "ti": "Rapikan & pulang", "it": ["Rapikan meja", "Catat progres hari ini"], "bm": true}, {"id": "maghrib", "tk": "fix", "at": "17:05", "ti": "Maghrib", "it": ["Shalat Maghrib"]}, {"id": "review", "tk": "pr", "p": "maghrib", "o": 15, "ti": "Review harian", "it": ["Catat pengeluaran", "Ceklis habit", "Catat ide"]}, {"id": "isya", "tk": "pr", "p": "isya", "o": 0, "ti": "Isya", "it": ["Shalat Isya"]}, {"id": "rumah", "tk": "pr", "p": "isya", "o": 20, "ti": "Rumah · beres-beres", "it": ["Beres-beres", "Siapkan untuk besok"], "bm": true}, {"id": "yoga", "tk": "fix", "at": "20:00", "lbl": "≤ 20.00", "ti": "Peregangan 10 menit", "it": [], "nt": "Hanya kalau belum jam 8 malam.", "opt": true}, {"id": "tutup", "tk": "fix", "at": "20:30", "ti": "Tutup hari", "it": ["Mandi", "Skincare", "Tutup hari (Close the Day)", "Isi refleksi"], "bm": true}]}</script>
+
+<script>
+// Penyimpanan lokal: meniru API db artefak agar aplikasi bisa jalan sebagai APK
+(function () {
+  const PFX = 'idealday:';
+  const rd = p => { try { return JSON.parse(localStorage.getItem(PFX + p)); } catch (e) { return null; } };
+  const wr = (p, v) => localStorage.setItem(PFX + p, JSON.stringify(v));
+  const listeners = [];
+  const notify = () => listeners.forEach(f => f());
+  const kids = p => {
+    const base = PFX + p + '/', out = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k.startsWith(base) && k.indexOf('/', base.length) < 0) out.push(k.slice(base.length));
+    }
+    return out;
+  };
+  function doc(p) {
+    return {
+      set: async b => { wr(p, b); notify(); },
+      onSnapshot(cb) {
+        const f = () => { const v = rd(p); cb({ exists: v != null, data: () => v, id: p.split('/').pop() }); };
+        listeners.push(f); setTimeout(f, 0); return () => {};
+      }
+    };
+  }
+  function collection(p) {
+    let order = null, lim = 0;
+    const q = {
+      orderBy(f, d) { order = { f, d: d || 'asc' }; return q; },
+      limit(n) { lim = n; return q; },
+      onSnapshot(cb) {
+        const f = () => {
+          let docs = kids(p).map(id => ({ id, data: () => rd(p + '/' + id) }));
+          if (order) docs.sort((a, b) => {
+            const x = a.data()[order.f] || a.id, y = b.data()[order.f] || b.id;
+            const c = x < y ? -1 : x > y ? 1 : 0; return order.d === 'desc' ? -c : c;
+          });
+          if (lim) docs = docs.slice(0, lim);
+          cb({ docs, docChanges: () => docs.map(d => ({ type: 'added', doc: d })), metadata: { fromCache: false } });
+        };
+        listeners.push(f); setTimeout(f, 0); return () => {};
+      }
+    };
+    return q;
+  }
+  const DB = { doc, collection };
+  window.claude = { use: async name => (name === 'db' ? DB : null) };
+})();
+</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parse = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return ymd(d); };
+const hm = s => { const m = /^(\d{1,2})[:.](\d{2})/.exec(String(s ?? '').trim()); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+const fmt = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return pad(Math.floor(m / 60)) + '.' + pad(m % 60); };
+const dur = m => { m = Math.max(0, Math.round(m)); const h = Math.floor(m / 60), r = m % 60; return h ? h + ' j' + (r ? ' ' + r + ' m' : '') : r + ' m'; };
+const HARI = ['Ahad','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'], HS = ['Ahd','Sen','Sel','Rab','Kam','Jum','Sab'];
+const BLN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const dayLong = s => { const d = parse(s); return HARI[d.getDay()] + ', ' + d.getDate() + ' ' + BLN[d.getMonth()] + ' ' + d.getFullYear(); };
+const dayShort = s => { const d = parse(s); return HS[d.getDay()] + ', ' + d.getDate() + ' ' + BLN[d.getMonth()].slice(0, 3); };
+const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; };
+const clone = o => JSON.parse(JSON.stringify(o ?? null));
+const rp = n => 'Rp' + Math.round(+n || 0).toLocaleString('id-ID');
+const pc = m => (Math.max(0, Math.min(1440, m)) / 14.4).toFixed(2) + '%';
+
+// Waktu shalat — metode Kemenag (Subuh 20°, Isya 18°, Ashar Syafi'i, ihtiyat), diuji terhadap jadwal Kemenag Makassar
+const PR = ['subuh','zuhur','ashar','maghrib','isya'];
+const PRL = {subuh:'Subuh', zuhur:'Zuhur', ashar:'Ashar', maghrib:'Maghrib', isya:'Isya'};
+const calcPT = (() => {
+  const r = Math.PI / 180, sin = x => Math.sin(x * r), cos = x => Math.cos(x * r), tan = x => Math.tan(x * r);
+  const asin = x => Math.asin(x) / r, acos = x => Math.acos(Math.max(-1, Math.min(1, x))) / r, atan2 = (y, x) => Math.atan2(y, x) / r, acot = x => Math.atan(1 / x) / r;
+  const fix = (a, b) => { a = a - b * Math.floor(a / b); return a < 0 ? a + b : a; };
+  const jul = (y, m, d) => { if (m <= 2) { y -= 1; m += 12; } const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4); return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5; };
+  const sun = jd => { const D = jd - 2451545, g = fix(357.529 + 0.98560028 * D, 360), q = fix(280.459 + 0.98564736 * D, 360), L = fix(q + 1.915 * sin(g) + 0.02 * sin(2 * g), 360), e = 23.439 - 0.00000036 * D, RA = atan2(cos(e) * sin(L), cos(L)) / 15; return {dec: asin(sin(e) * sin(L)), eqt: q / 15 - fix(RA, 24)}; };
+  const IH = {subuh:2, terbit:-2, zuhur:3, ashar:2, maghrib:3, isya:2};
+  return (y, mo, d, lat, lng, tz) => {
+    const jd = jul(y, mo, d) - lng / (15 * 24);
+    const mid = t => fix(12 - sun(jd + t).eqt, 24);
+    const ang = (a, t, ccw) => { const s = sun(jd + t), x = acos((-sin(a) - sin(s.dec) * sin(lat)) / (cos(s.dec) * cos(lat))) / 15; return mid(t) + (ccw ? -x : x); };
+    const asr = t => { const s = sun(jd + t); return ang(-acot(1 + tan(Math.abs(lat - s.dec))), t); };
+    let T = {subuh:5, terbit:6, zuhur:12, ashar:13, maghrib:18, isya:18};
+    for (let i = 0; i < 2; i++) { const p = k => T[k] / 24; T = {subuh: ang(20, p('subuh'), 1), terbit: ang(0.833, p('terbit'), 1), zuhur: mid(p('zuhur')), ashar: asr(p('ashar')), maghrib: ang(0.833, p('maghrib')), isya: ang(18, p('isya'))}; }
+    const o = {};
+    for (const k in T) { const v = (T[k] + tz - lng / 15) * 60 + IH[k]; o[k] = k === 'terbit' ? Math.floor(v) : Math.ceil(v); }
+    return o;
+  };
+})();
+
+const DEF = JSON.parse(document.getElementById('def').textContent);
+const SET0 = {city:'Makassar', lat:-5.1477, lng:119.4327, corr:0, iq:10, antar:'07:20', lunch:15000, yoga:'20:00', sleepT:'21:00', sleepMax:'21:30'};
+const CITIES = [['Makassar',-5.1477,119.4327],['Gowa (Sungguminasa)',-5.2068,119.4517],['Maros',-5.0058,119.5725],['Pangkep (Pangkajene)',-4.8342,119.5537],['Barru',-4.4176,119.6268],['Parepare',-4.0135,119.6255],['Pinrang',-3.7856,119.6496],['Sidrap (Pangkajene Sidenreng)',-3.9475,119.7792],['Enrekang',-3.5636,119.774],['Soppeng (Watansoppeng)',-4.3495,119.8858],['Wajo (Sengkang)',-4.133,120.0262],['Bone (Watampone)',-4.5389,120.3275],['Sinjai',-5.1239,120.2528],['Bulukumba',-5.5573,120.1965],['Bantaeng',-5.5442,119.9465],['Jeneponto (Bontosunggu)',-5.6767,119.7326],['Takalar (Pattallassang)',-5.4163,119.441],['Selayar (Benteng)',-6.1194,120.4583],['Tana Toraja (Makale)',-3.096,119.853],['Toraja Utara (Rantepao)',-2.9694,119.8996],['Luwu (Belopa)',-3.389,120.373],['Palopo',-2.9925,120.1969],['Luwu Utara (Masamba)',-2.553,120.329],['Luwu Timur (Malili)',-2.638,121.068]];
+const ST = {ok:'Selesai', adj:'Disesuaikan', miss:'Terlewat', na:'Tidak berlaku'};
+const SYM = {ok:'✓', adj:'≈', miss:'✕', na:'–'};
+const RS = {jalan:'Berjalan', sendat:'Tersendat', henti:'Terhenti'};
+const TAGS = ['Waktu mepet','Capek / ngantuk','Urusan keluarga','Kerjaan','Cuaca','Lupa','Sengaja diganti'];
+const RULE = {sleep:'jam tidur dibandingkan target & batas', subuh:'jam bangun dicek terhadap iqamah Subuh', antar:'antar mama dulu atau absen dulu, tergantung jam', makan:'bekal siang atau batas beli makan', yoga:'hanya sebelum jam batas'};
+
+const today0 = ymd(new Date());
+const S = {today:today0, sel:today0, tab:'peta', sheet:null, fx:null, open:{}, showNote:{}, edOpen:{}, draft:null, why:'', flash:'', flashAt:0,
+  cfg:{v:DEF.v, steps:clone(DEF.steps), set:{...SET0}}, vers:{}, days:{}, ready:false, fresh:false, slow:false, db:null, conn:'load', errAt:0, err:'', focus:null, scrollTo:null, pend:false, curKey:''};
+
+const stepsOf = d => { const v = d && d.v ? +d.v : +S.cfg.v; if (v === +S.cfg.v) return S.cfg.steps; const o = S.vers[v]; return o && Array.isArray(o.steps) ? o.steps : S.cfg.steps; };
+const sOf = (d, id) => (d && d.s && d.s[id]) || {};
+const stepMin = (s, pt) => s.tk === 'pr' ? (pt[s.p] ?? 720) + (+s.o || 0) : (hm(s.at) ?? 0);
+const period = (s, m) => s.rule === 'sleep' ? 'Semalam' : m < 240 ? 'Dini hari' : m < 660 ? 'Pagi' : m < 900 ? 'Siang' : m < 1080 ? 'Sore' : 'Malam';
+const PTC = {};
+function times(date) {
+  const s = S.cfg.set, k = [date, s.lat, s.lng, s.corr].join('|');
+  if (PTC[k]) return PTC[k];
+  const D = parse(date), o = calcPT(D.getFullYear(), D.getMonth() + 1, D.getDate(), isFinite(+s.lat) ? +s.lat : SET0.lat, isFinite(+s.lng) ? +s.lng : SET0.lng, 8), c = Math.round(+s.corr || 0);
+  for (const key in o) o[key] += c;
+  return PTC[k] = o;
+}
+function counts(steps, d) {
+  const c = {ok:0, adj:0, miss:0, na:0, un:0, tot:steps.length, bmApp:0, bmDone:0};
+  for (const s of steps) {
+    const t = sOf(d, s.id).st || '';
+    if (t === 'na') { c.na++; continue; }
+    if (t === 'ok' || t === 'adj' || t === 'miss') c[t]++; else c.un++;
+    if (s.bm) { c.bmApp++; if (t === 'ok' || t === 'adj') c.bmDone++; }
+  }
+  c.app = c.tot - c.na;
+  return c;
+}
+function plan(steps, mins, now) {
+  const sT = hm(S.cfg.set.sleepT) ?? 1260, real = [], base = [], end = steps.map(() => 0);
+  steps.forEach((s, i) => { if (s.rule !== 'sleep') { real.push(i); if (!(+s.du > 0)) base.push(i); } });
+  base.forEach((i, k) => { end[i] = k + 1 < base.length ? mins[base[k + 1]] : sT; });
+  for (const i of real) if (+steps[i].du > 0) end[i] = mins[i] + (+steps[i].du);
+  steps.forEach((s, i) => { if (s.rule === 'sleep') end[i] = real.length ? mins[real[0]] : 60; });
+  let cur = -1;
+  if (now >= sT) cur = -2;
+  else for (const i of real) if (mins[i] <= now && now < end[i] && (cur < 0 || mins[i] >= mins[cur])) cur = i;
+  const nx = real.filter(i => mins[i] > now).sort((a, b) => mins[a] - mins[b])[0];
+  return {cur, end, ended: steps.map((s, i) => now >= end[i]), next: nx ?? -1, real};
+}
+function ctx(date) {
+  const d = S.days[date] || null, steps = stepsOf(d), pt = times(date), mins = steps.map(s => stepMin(s, pt)), isT = date === S.today, now = nowMin();
+  const pl = isT ? plan(steps, mins, now) : {cur:-3, end:steps.map(() => 0), ended:steps.map(() => false), next:-1, real:[]};
+  return {date, d, steps, pt, mins, isT, now, set:S.cfg.set, cur:pl.cur, end:pl.end, ended:pl.ended, next:pl.next, real:pl.real, c: counts(steps, d)};
+}
+function mkDay(date) {
+  let d = S.days[date];
+  if (!d) d = S.days[date] = {date, v:S.cfg.v, s:{}, r:{}};
+  d.s = d.s || {}; d.r = d.r || {};
+  return d;
+}
+
+// Penyimpanan
+const W = {}, T = {}, dirty = new Set();
+const dayPath = date => 'app/cfg/days/' + date;
+function put(p, body) {
+  if (!S.db) { dirty.delete(p); return; }
+  const w = W[p] || (W[p] = {busy:false, next:null});
+  w.next = clone(body); dirty.add(p); paintSync();
+  if (!w.busy) pump(p);
+}
+async function pump(p) {
+  const w = W[p]; w.busy = true; paintSync();
+  while (w.next) {
+    const b = w.next; w.next = null;
+    try { await S.db.doc(p).set(b); S.errAt = 0; }
+    catch (e) {
+      if (e && e.code === 'unavailable') { await new Promise(r => setTimeout(r, 700 + Math.random() * 900)); try { await S.db.doc(p).set(b); S.errAt = 0; } catch (e2) { bad(e2); } }
+      else bad(e);
+    }
+  }
+  w.busy = false; if (!T[p]) dirty.delete(p); paintSync();
+}
+function bad(e) {
+  const c = e && e.code; S.errAt = Date.now();
+  S.err = c === 'quota_exceeded' ? 'Penyimpanan penuh' : c === 'invalid_argument' ? 'Tidak bisa menyimpan' : (c === 'revoked' || c === 'not_granted') ? 'Penyimpanan terputus' : 'Gagal menyimpan';
+}
+function saveDay(date, slow) {
+  const d = S.days[date]; if (!d) return;
+  d.up = Date.now();
+  const p = dayPath(date); dirty.add(p); clearTimeout(T[p]); T[p] = null;
+  if (slow) T[p] = setTimeout(() => { T[p] = null; put(p, S.days[date]); }, 700); else put(p, d);
+  paintSync();
+}
+function saveCfg() { S.cfg.at = Date.now(); put('app/cfg', S.cfg); }
+function paintSync() {
+  const el = $('#sync'); if (!el) return;
+  const busy = Object.values(W).some(w => w.busy) || Object.values(T).some(Boolean);
+  let t, cls = '';
+  if (S.conn === 'off') t = 'Pratinjau · tidak tersimpan';
+  else if (!S.ready) t = S.slow ? 'Belum tersambung…' : 'Memuat…';
+  else if (busy) t = 'Menyimpan…';
+  else if (S.errAt) { t = S.err; cls = 'err'; }
+  else if (S.slow) t = 'Mungkin belum terbaru';
+  else t = 'Tersimpan';
+  el.textContent = t; el.className = cls;
+}
+
+// Tampilan
+const pbar = (c, lite) => { const t = Math.max(1, c.tot); return `<div class="pbar${lite ? ' lite' : ''}">${['ok','adj','miss','na'].map(k => c[k] ? `<i class="${k}" style="width:${(c[k] / t * 100).toFixed(1)}%"></i>` : '').join('')}</div>`; };
+const skyStops = pt => { let last = 0; return [['#171935',0],['#211f4b',pt.subuh - 40],['#3d3470',pt.subuh + 15],['#e9977a',pt.terbit - 5],['#ffd3a1',pt.terbit + 30],['#a9d6ea',pt.terbit + 110],['#9fd0e8',pt.ashar - 45],['#f3cd85',pt.ashar + 70],['#ef8c5d',pt.maghrib - 4],['#6f4677',pt.maghrib + 22],['#28265a',pt.isya + 10],['#171935',1440]].map(([c, m]) => { m = Math.max(last, Math.min(1440, m)); last = m; return [c, m]; }); };
+const grad = pt => 'linear-gradient(90deg,' + skyStops(pt).map(([c, m]) => c + ' ' + pc(m)).join(',') + ')';
+const mix = (a, b, t) => { const p = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+function skyAt(m, pt) { const st = skyStops(pt); for (let i = 1; i < st.length; i++) if (m <= st[i][1]) { const [c0, v0] = st[i - 1], [c1, v1] = st[i]; return mix(c0, c1, v1 > v0 ? (m - v0) / (v1 - v0) : 0); } return st[st.length - 1][0]; }
+function hintHtml(s, x) {
+  const {pt, isT, now, set, d} = x, r = s.rule, ss = sOf(d, s.id), near = isT && !ss.st && now >= stepMin(s, pt) - 60;
+  let t = '', cls = '';
+  if (r === 'subuh') {
+    const iq = pt.subuh + (+set.iq || 0), w = stepMin(s, pt);
+    t = `Adzan Subuh ${fmt(pt.subuh)} · iqamah sekitar ${fmt(iq)}.`;
+    if (s.tk !== 'pr' && w > iq) { t += ` Bangun ${fmt(w)} sudah lewat iqamah, jadi jamaah kemungkinan sudah selesai. Geser jam bangun di Atur kalau mau ikut jamaah.`; cls = 'warn'; }
+  } else if (r === 'antar') {
+    const b = hm(set.antar) ?? 440;
+    if (near) { cls = now < b ? 'go' : 'warn'; t = now < b ? `Masih sebelum ${fmt(b)} → antar mama dulu, baru ke kantor.` : `Sudah lewat ${fmt(b)} → absen dulu, pulang antar mama, lalu balik ke kantor.`; }
+    else t = `Sebelum ${fmt(b)}: antar mama dulu. Lewat ${fmt(b)} dan belum antar: absen dulu → antar mama → balik ke kantor.`;
+  } else if (r === 'yoga') {
+    const b = hm(set.yoga) ?? 1200;
+    if (near) { cls = now < b ? 'go' : 'warn'; t = now < b ? `Masih sebelum ${fmt(b)} → yoga 10 menit dulu, baru mandi.` : `Sudah lewat ${fmt(b)} → lewati yoga (tandai Tidak berlaku), lanjut mandi.`; }
+    else t = `Hanya kalau belum jam ${fmt(b)}.`;
+  } else if (r === 'makan') t = `Tidak bawa bekal siang? Beli makan maksimal ${rp(set.lunch)}, jangan boros.`;
+  else if (r === 'sleep') t = `Target ${fmt(hm(set.sleepT) ?? 1260)} · paling lambat ${fmt(hm(set.sleepMax) ?? 1290)}.`;
+  return t ? `<p class="hint ${cls}">${esc(t)}</p>` : '';
+}
+const lunchMsg = (L, set) => { const n = +L.rp || 0, b = +set.lunch || 0; return !n ? `Batas ${rp(b)}.` : n <= b ? `Aman, masih ${rp(b - n)} di bawah batas.` : `Lewat ${rp(n - b)} dari batas ${rp(b)}.`; };
+function lunchHtml(x) {
+  const L = (x.d && x.d.lunch) || {}, set = x.set, dis = S.ready ? '' : 'disabled';
+  let h = `<div class="lun"><span class="lab">Bawa bekal siang?</span><div class="seg"><button data-a="lb" data-v="1" aria-pressed="${L.b === true}" ${dis}>Ya, bawa bekal</button><button data-a="lb" data-v="0" aria-pressed="${L.b === false}" ${dis}>Tidak, beli</button></div>`;
+  if (L.b === false) h += `<label class="lab" for="lrp">Habis berapa?</label><div class="rpin"><span>Rp</span><input id="lrp" inputmode="numeric" data-a="rp" value="${+L.rp ? +L.rp : ''}" placeholder="${+set.lunch || 15000}" ${dis}></div><p class="hint${(+L.rp || 0) > (+set.lunch || 0) ? ' warn' : ''}" id="lhint">${esc(lunchMsg(L, set))}</p>`;
+  return h + '</div>';
+}
+function heroInner(x) {
+  const {date, d, steps, pt, mins, isT, now, cur, c, set} = x;
+  let h = `<div class="drow"><button class="ib" data-a="dprev" aria-label="Hari sebelumnya">‹</button><div class="dlbl"><b>${esc(dayLong(date))}</b>${isT ? '<span>Hari ini</span>' : '<button class="lnk" data-a="dtoday">Kembali ke hari ini</button>'}</div><button class="ib" data-a="dnext" aria-label="Hari berikutnya" ${isT ? 'disabled' : ''}>›</button></div>`;
+  if (isT && cur < 0) {
+    const sT = hm(set.sleepT) ?? 1260, sM = hm(set.sleepMax) ?? 1290, late = cur === -2 && now > sM;
+    const w = cur === -1 && x.next >= 0 ? steps[x.next] : steps.find(s => s.rule !== 'sleep'), sleepy = cur === -2 || now < 300 || (w && /^bangun/i.test(w.ti || ''));
+    h += `<p class="kick">Sekarang <span class="n">${fmt(now)}</span></p><h1>${cur === -2 ? 'Waktunya tidur' : sleepy ? 'Masih waktunya tidur' : 'Jeda'}</h1>`;
+    const msg = (cur === -2 ? (late ? `Sudah lewat batas ${fmt(sM)}, tidur sekarang.` : `Target ${fmt(sT)} · paling lambat ${fmt(sM)}${now < sT ? ' · ' + dur(sT - now) + ' lagi' : ''}.`) : sleepy ? 'Istirahat dulu.' : 'Belum ada langkah terjadwal.') + (w ? ` ${sleepy ? 'Bangun' : 'Lanjut'} ${w.lbl || fmt(stepMin(w, pt))} untuk ${w.ti.replace(/^Bangun · /, '')}.` : '');
+    h += `<p class="hint${late ? ' warn' : ''}">${esc(msg)}</p>`;
+  } else if (isT) {
+    const s = steps[cur], ss = sOf(d, s.id), nx = x.next >= 0 ? steps[x.next] : null, nm = nx ? mins[x.next] : (hm(set.sleepT) ?? 1260);
+    h += `<p class="kick">Sekarang <span class="n">${fmt(now)}</span> · langkah ${x.real.indexOf(cur) + 1} dari ${x.real.length}</p><h1>${esc(s.ti)}</h1>${hintHtml(s, x)}`;
+    h += ss.st ? `<p class="done">Sudah ditandai <i class="chip ${esc(ss.st)}">${ST[ss.st] || ''}</i><button class="lnk" data-a="jump" data-id="${esc(s.id)}">Ubah / tambah catatan</button></p>`
+      : `<div class="hq">${['ok','adj','miss'].map(v => `<button class="${v}" data-a="st" data-id="${esc(s.id)}" data-v="${v}" data-hero="1" ${S.ready ? '' : 'disabled'}>${ST[v]}</button>`).join('')}</div>`;
+    h += `<p class="next">Berikutnya <span class="n">${esc(nx && nx.lbl ? nx.lbl : fmt(nm))}</span> ${esc(nx ? nx.ti : 'Tidur')}${nm > now ? ' · ' + dur(nm - now) + ' lagi' : ''}</p>`;
+  } else {
+    const r = (d && d.r) || {};
+    h += `<p class="kick">Catatan hari itu${RS[r.st] ? ' · ' + RS[r.st] : ''}</p><h1><span class="n">${c.ok}/${c.app}</span> langkah selesai</h1>`;
+  }
+  h += `<div class="rib" style="background:${grad(pt)}" aria-hidden="true">${steps.map((s, i) => s.rule === 'sleep' ? '' : `<i class="bar ${esc(sOf(d, s.id).st || 'un')}" style="left:${pc(mins[i])}"></i>`).join('')}${PR.map(k => `<i class="tick" style="left:${pc(pt[k])}"></i>`).join('')}${isT ? `<i class="now" style="left:${pc(now)}"></i>` : ''}</div><div class="hrs" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>`;
+  const np = isT ? PR.find(k => pt[k] > now) : null;
+  h += `<div class="prs">${PR.map(k => `<span class="${k === np ? 'on' : ''}"><small>${PRL[k]}</small><b class="n">${fmt(pt[k])}</b></span>`).join('')}</div>`;
+  if (isT) h += `<p class="pnext">${np ? PRL[np] + ' ' + dur(pt[np] - now) + ' lagi' : 'Subuh besok sekitar ' + fmt(pt.subuh)} · ${esc(set.city || 'lokasi')}</p>`;
+  h += `<div class="prog">${pbar(c)}<p><b class="n">${c.ok + c.adj + c.miss + c.na}/${c.tot}</b> ditandai · ${c.ok} selesai · ${c.adj} disesuaikan · ${c.miss} terlewat${c.na ? ' · ' + c.na + ' tidak berlaku' : ''} · BM <b class="n">${c.bmDone}/${c.bmApp}</b></p></div>`;
+  return h;
+}
+function stepBody(s, i, x, sheet) {
+  const {d} = x, ss = sOf(d, s.id), st = ss.st || '', id = esc(s.id), dis = S.ready ? '' : 'disabled', sh = sheet ? ' data-sheet="1"' : '';
+  let h = '';
+  if (s.nt) h += `<p class="nt">${esc(s.nt)}</p>`;
+  h += hintHtml(s, x);
+  if (s.rule === 'sleep') h += `<label class="lab" for="slp">Jam tidur semalam</label><input id="slp" type="time" data-a="sleep" value="${esc((d && d.sleep) || '')}" ${dis}>`;
+  if (Array.isArray(s.it) && s.it.length) h += `<ul class="its">${s.it.map((t, k) => `<li><label><input type="checkbox" data-a="it" data-id="${id}" data-i="${k}" ${ss.it && ss.it[k] ? 'checked' : ''} ${dis}><span>${esc(t)}</span></label></li>`).join('')}</ul>`;
+  if (s.rule === 'makan') h += lunchHtml(x);
+  h += `<div class="sts">${['ok','adj','miss'].concat(s.opt ? ['na'] : []).map(v => `<button class="sbtn ${v}" data-a="st" data-id="${id}" data-v="${v}" aria-pressed="${st === v}"${sh} ${dis}>${ST[v]}</button>`).join('')}</div>`;
+  if (st === 'adj' || st === 'miss' || ss.n || S.showNote[s.id]) {
+    h += `<div class="adjp"><label class="lab" for="nt-${id}">Catatan penyesuaian</label><textarea id="nt-${id}" data-a="note" data-id="${id}" rows="2" placeholder="Apa yang terjadi? Apa yang kamu lakukan sebagai gantinya?" ${dis}>${esc(ss.n || '')}</textarea>`;
+    if (st === 'adj' || st === 'miss') h += `<div class="tags">${TAGS.map(g => `<button class="tag" data-a="tag" data-id="${id}" data-g="${esc(g)}" aria-pressed="${(ss.tg || []).includes(g)}" ${dis}>${esc(g)}</button>`).join('')}</div>`;
+    h += '</div>';
+  } else h += `<button class="lnk" data-a="addnote" data-id="${id}">+ Tambah catatan</button>`;
+  return h;
+}
+function stepHtml(s, i, x) {
+  const {d, mins, isT, cur} = x, st = sOf(d, s.id).st || '', id = esc(s.id);
+  const isCur = isT && i === cur, open = S.open[s.id] ?? isCur, late = isT && !st && x.ended[i];
+  const tm = s.lbl ? esc(s.lbl) : fmt(mins[i]);
+  const anc = s.tk === 'pr' ? `<small>${PRL[s.p] || ''}${+s.o ? (s.o > 0 ? ' +' : ' ') + (+s.o) : ''}</small>` : '';
+  const chip = st ? `<i class="chip ${esc(st)}">${ST[st] || esc(st)}</i>` : late ? '<i class="chip late">belum</i>' : isCur ? '<i class="chip now">sekarang</i>' : '';
+  let h = `<article class="st${st ? ' s-' + esc(st) : ''}${isCur ? ' cur' : ''}${open ? ' open' : ''}" id="st-${id}"><button class="sh" data-a="tog" data-id="${id}" aria-expanded="${open}"><span class="tm"><b class="n">${tm}</b>${anc}</span><span class="tt">${esc(s.ti || 'Langkah')}${s.bm ? '<i class="bm">BM</i>' : ''}${s.opt ? '<i class="op">opsional</i>' : ''}</span>${chip}</button>`;
+  if (open) h += '<div class="sb">' + stepBody(s, i, x) + '</div>';
+  return h + '</article>';
+}
+// Peta petualangan
+const DEFI = Object.fromEntries(DEF.steps.map(s => [s.id, s]));
+const SH = {};
+function short(s) {
+  if (s.sh) return String(s.sh);
+  const df = DEFI[s.id]; if (df && df.ti === s.ti && SH[s.id]) return SH[s.id];
+  const t = String(s.ti || 'Langkah').replace(/^bangun\s*·\s*/i, '').split(/\s*[·+→:\/,]\s*/)[0].trim() || 'Langkah';
+  if (t.length <= 12) return t;
+  const w = t.split(/\s+/); let o = w[0];
+  for (let k = 1; k < w.length && (o + ' ' + w[k]).length <= 12; k++) o += ' ' + w[k];
+  return o.length > 12 ? o.slice(0, 11) + '…' : o;
+}
+const LORE = {
+  tidur:{k:/tidur/i, m:'Kabut Begadang', c:'#8a78e0', f:'mencuri jam istirahatmu kalau begadang.', q:'Tidur sebelum {sleepMax} supaya besok segar.'},
+  subuh:{k:/subuh/i, m:'Kabut Kantuk', c:'#8790b5', f:'menyelimuti mata sebelum adzan.', q:'Bangun, wudhu, dan sampai di masjid sebelum iqamah.'},
+  olahraga:{k:/olahraga|pemanasan|lari|jalan/i, m:'Si Mager', c:'#9b7be0', f:'makin lemah di tiap menit diam.', q:'Gerak 20 menit, lalu lanjut hari ini.'},
+  mandi:{k:/mandi|sarapan/i, m:'Monster Kusut', c:'#5fb070', f:'mau bikin kamu berangkat kucel.', q:'Mandi dan sarapan sebelum mulai kerja.'},
+  fokus:{k:/fokus|kerja|belajar/i, m:'Zombi Scroll', c:'#4fae86', f:'merayap keluar dari HP setiap kamu lengah.', q:'Fokus satu blok tanpa HP.'},
+  zuhur:{k:/zuhur|makan siang/i, m:'Si Boros', c:'#e3a43a', f:'senang kalau makan siang lewat batas.', q:'Zuhur dan makan siang, jangan lewat {lunch}.'},
+  fokus2:{k:/lanjut fokus/i, m:'Zombi Scroll', c:'#4fae86', f:'datang lagi, gelombang kedua.', q:'Lanjut fokus sampai Ashar.'},
+  ashar:{k:/ashar/i, m:'Hantu Nanti-Dulu', c:'#98a2c6', f:'berbisik “sebentar lagi”.', q:'Jangan ditunda, Ashar sekarang.'},
+  pulang:{k:/pulang|beres/i, m:'Debu Markas', c:'#b39a77', f:'menumpuk kalau tempat kerja tidak dirapikan.', q:'Rapikan meja, catat progres, lalu siap pulang.'},
+  maghrib:{k:/maghrib/i, m:'Zombi Scroll', c:'#4fae86', f:'makin kuat menjelang senja.', q:'Shalat Maghrib tepat waktu.'},
+  review:{k:/review|catat/i, m:'Si Lupa', c:'#78a0d8', f:'menghapus jejak hari ini kalau tidak dicatat.', q:'Catat pengeluaran, ceklis habit, dan ide.'},
+  isya:{k:/isya/i, m:'', c:'', f:'', q:'Isya, lalu pulang.'},
+  rumah:{k:/rumah|beres-beres|besok/i, m:'Tumpukan Cucian', c:'#66a3b8', f:'menggunung kalau dibiarkan.', q:'Beres-beres dan siapkan untuk besok.'},
+  yoga:{k:/yoga|peregangan|stretch/i, m:'', c:'', f:'', q:'Level bonus! Peregangan 10 menit, hanya kalau belum {yoga}.'},
+  tutup:{k:/tutup hari|close the day/i, m:'Kabut Begadang', c:'#8a78e0', f:'boss terakhir yang menyerang lewat {sleepMax}.', q:'Boss terakhir! Mandi, tutup hari, isi refleksi, lalu tidur.'}
+};
+const LORDER = ['tutup','subuh','ashar','maghrib','isya','zuhur','yoga','olahraga','mandi','fokus2','fokus','pulang','rumah','review','tidur'];
+const GEN = [['Si Mager','#9b7be0'],['Zombi Scroll','#4fae86'],['Hantu Nanti-Dulu','#98a2c6'],['Monster Kasur','#c06bd6']];
+function lore(s, set) {
+  const ti = String(s.ti || '');
+  let L = LORE[s.id] && ((DEFI[s.id] && DEFI[s.id].ti === ti) || LORE[s.id].k.test(ti)) ? LORE[s.id] : null;
+  if (!L) { const key = LORDER.find(k => LORE[k].k.test(ti)); if (key) L = LORE[key]; }
+  if (!L) { let hs = 0; for (const ch of String(s.id)) hs = (hs * 31 + ch.charCodeAt(0)) >>> 0; const g = GEN[hs % GEN.length]; L = {m:g[0], c:g[1], f:'mengintai langkah ini.', q:`Selesaikan “${ti || 'langkah ini'}” sebelum waktunya habis.`}; }
+  const fill = t => String(t || '').replace('{lunch}', rp(set.lunch)).replace('{antar}', fmt(hm(set.antar) ?? 440)).replace('{yoga}', fmt(hm(set.yoga) ?? 1200)).replace('{sleepMax}', fmt(hm(set.sleepMax) ?? 1290));
+  return {m:L.m, c:L.c || '#9b7be0', f:fill(L.f), q:fill(L.q)};
+}
+const xpOf = (steps, d) => { let me = 0, mo = 0; for (const s of steps) { const t = sOf(d, s.id).st; if (t === 'ok') me += 10; else if (t === 'adj') me += 5; else if (t === 'miss') mo += 10; } return {me, mo}; };
+const pel = zz => `<svg viewBox="0 0 48 56" aria-hidden="true"><ellipse cx="24" cy="53" rx="12" ry="2.8" fill="#00000045"/><circle cx="24" cy="29" r="21" fill="#ffd36e" opacity=".22"/><path d="M18 9a6 6 0 0 1 12 0" fill="none" stroke="#3a2c55" stroke-width="2.6"/><path d="M13 15h22l-3.5-5h-15z" fill="#3a2c55"/><rect x="12" y="14" width="24" height="28" rx="8" fill="#ffc451"/><path d="M31 17q4 11 0 23" stroke="#e8902a" stroke-width="5" fill="none" opacity=".55"/><path d="M15.5 19q-2 10 .5 19" stroke="#fff8d6" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".85"/>${zz ? '<path d="M17.4 27.4q2.6 2 5.2 0M25.4 27.4q2.6 2 5.2 0" stroke="#2a1f3d" stroke-width="1.8" fill="none" stroke-linecap="round"/>' : '<circle cx="20" cy="27" r="2.6" fill="#2a1f3d"/><circle cx="28" cy="27" r="2.6" fill="#2a1f3d"/><circle cx="20.9" cy="26.1" r=".9" fill="#fff"/><circle cx="28.9" cy="26.1" r=".9" fill="#fff"/>'}<path d="M21.2 32.2q2.8 2.6 5.6 0" stroke="#2a1f3d" stroke-width="1.7" fill="none" stroke-linecap="round"/><circle cx="16.6" cy="31" r="2" fill="#ff7f66" opacity=".65"/><circle cx="31.4" cy="31" r="2" fill="#ff7f66" opacity=".65"/><rect x="13" y="41" width="22" height="5" rx="2.5" fill="#3a2c55"/><ellipse cx="18.5" cy="49" rx="3.2" ry="2.1" fill="#3a2c55"/><ellipse cx="29.5" cy="49" rx="3.2" ry="2.1" fill="#3a2c55"/></svg>`;
+const mon = c => `<svg viewBox="0 0 44 46" aria-hidden="true"><ellipse cx="22" cy="43" rx="13" ry="2.6" fill="#00000045"/><path d="M12 15 9 5l7.5 6.5zM32 15l3-10-7.5 6.5z" fill="${c}"/><path d="M8 39C5 23 10 10 22 10s17 13 14 29l-4-3-4 3-4-3-4 3-4-3-4 3-4-3z" fill="${c}"/><path d="M31 15c4.5 6 5.5 14 3.5 22" stroke="#00000030" stroke-width="5" fill="none"/><path d="M12.5 17c-2 4-2.2 9-1.2 13" stroke="#ffffff70" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="17" cy="22" r="4.6" fill="#fff"/><circle cx="27" cy="22" r="4.6" fill="#fff"/><circle cx="18" cy="23" r="2.2" fill="#1b1230"/><circle cx="26" cy="23" r="2.2" fill="#1b1230"/><path d="M14.5 15.5 20 18.5M29.5 15.5 24 18.5" stroke="#1b1230" stroke-width="2" stroke-linecap="round"/><path d="M15 29.5q7 5.5 14 0l-1.8 2.2-1.6-1.4-1.8 2.2-1.8-2-1.8 2-1.8-2.2-1.6 1.4z" fill="#1b1230"/></svg>`;
+const FLAG = '<svg viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="22" cy="40" rx="13" ry="3" fill="#00000045"/><path d="M11 40q11-9 22 0z" fill="#3d3470"/><rect x="20.5" y="5" width="3" height="33" rx="1.5" fill="#2a1f3d"/><path d="M23.5 6 38 11.5 23.5 17z" fill="#ff7a5c"/><path d="M23.5 6 38 11.5 23.5 9z" fill="#ffffff45"/></svg>';
+const SHIELD = '<svg class="shd" viewBox="0 0 12 14" aria-hidden="true"><path d="M6 1 11 3v4c0 3-2.5 5-5 6-2.5-1-5-3-5-6V3z" fill="#3b2f8f" stroke="#fff" stroke-width="1.3"/></svg>';
+const snd = () => { try { return localStorage.getItem('idealday-snd') !== '0'; } catch (e) { return true; } };
+const sndIcon = () => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4z"/>' + (snd() ? '<path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>' : '<path d="m17 9 5 6M22 9l-5 6"/>') + '</svg>';
+let AC = null;
+function chime(kind) {
+  if (!snd() || kind === 'na') return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = AC.currentTime + .01, notes = kind === 'ok' ? [523.25, 659.25, 783.99, 1046.5] : kind === 'adj' ? [523.25, 659.25] : [392, 311.13, 261.63];
+    notes.forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(), t = t0 + i * .085; o.type = kind === 'miss' ? 'sawtooth' : 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(kind === 'miss' ? .06 : .16, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .24); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + .26); });
+  } catch (e) {}
+}
+function vPeta() {
+  const x = ctx(S.sel), {d, steps, mins, isT, now, cur, c, set, pt} = x, bm = !!(d && d.mode === 'bm');
+  S.curKey = cur >= 0 ? steps[cur].id : 'n' + cur;
+  const show = steps.map((s, i) => i).filter(i => !bm || steps[i].bm), xp = xpOf(steps, d), lvl = i => show.indexOf(i) + 1;
+  let reach = -1; show.forEach((i, k) => { if (sOf(d, steps[i].id).st || i === cur) reach = k; });
+  const cp = cur >= 0 ? lvl(cur) : 0;
+  let h = `<section class="band hud"><div class="wrap hudin"><span>${isT ? (cp ? `Level <b class="n">${cp}/${show.length}</b>` : `<b class="n">${c.ok + c.adj + c.miss + c.na}/${c.tot}</b> ditandai`) : esc(dayShort(S.sel))}${bm ? ' · mode BM' : ''}</span><span>XP <b class="n">${xp.me}</b> · Monster <b class="n">${xp.mo}</b></span></div></section>`;
+  const rowsN = Math.ceil((show.length + 1) / 4);
+  const rowT = [...Array(rowsN)].map((_, r) => { const ms = show.slice(r * 4, r * 4 + 4).map(i => steps[i].rule === 'sleep' ? 0 : mins[i]); return ms.length ? ms.reduce((a, b) => a + b, 0) / ms.length : (hm(set.sleepT) ?? 1260); });
+  const bg = 'linear-gradient(180deg,' + [skyAt(rowT[0], pt) + ' 0%'].concat(rowT.map((m, r) => skyAt(m, pt) + ' ' + ((r + .5) / rowsN * 100).toFixed(1) + '%'), [skyAt(rowT[rowsN - 1], pt) + ' 100%']).join(',') + ')';
+  h += `<section class="map" style="background-image:${bg}"><div class="stars"></div><div class="wrap mapin" id="mapin" data-reach="${reach}"><svg id="road" class="road" preserveAspectRatio="none" aria-hidden="true"></svg>`;
+  show.forEach((i, k) => {
+    const s = steps[i], st = sOf(d, s.id).st || '', late = isT && !st && x.ended[i], fx = S.fx && S.fx.id === s.id && Date.now() - S.fx.t < 1600;
+    const ball = st === 'ok' ? '✓' : st === 'adj' ? '≈' : st === 'miss' ? '✕' : st === 'na' ? '–' : String(k + 1);
+    h += `<button class="nd${st ? ' s-' + esc(st) : ''}${i === cur ? ' cur' : ''}${late ? ' late' : ''}${fx ? ' pop' : ''}" data-a="node" data-id="${esc(s.id)}" aria-label="${esc('Level ' + (k + 1) + ': ' + s.ti + ', ' + (s.lbl || fmt(mins[i])) + (st ? ', ' + ST[st] : late ? ', belum ditandai' : ''))}"><span class="ball"><b class="n">${ball}</b>${s.bm ? SHIELD : ''}${late ? '<i class="bang">!</i>' : ''}</span><span class="lb"><b>${esc(short(s))}</b><i class="n">${esc(s.lbl || fmt(mins[i]))}</i></span>${fx ? `<i class="xpf">+${S.fx.k === 'ok' ? 10 : 5} XP</i>` : ''}${st === 'miss' ? `<span class="mmini">${mon(lore(s, set).c)}</span>` : ''}</button>`;
+  });
+  h += `<div class="flag" id="flag"><span class="fl">${FLAG}</span><span class="lb"><b>Tidur</b><i class="n">≤ ${fmt(hm(set.sleepMax) ?? 1290)}</i></span></div>`;
+  let mk = -1, zz = false;
+  if (isT) {
+    if (cur >= 0) { mk = show.indexOf(cur); if (mk < 0) { const nk = show.findIndex(i => i > cur); mk = nk >= 0 ? nk : show.length; } }
+    else { zz = true; if (cur === -2) mk = show.length; else { const nk = show.findIndex(i => steps[i].rule !== 'sleep' && mins[i] > now); mk = nk >= 0 ? nk : show.length; } }
+  }
+  if (mk >= 0) h += `<div class="mc" id="mc" data-k="${mk}">${pel(zz)}${zz ? '<i class="z">z</i>' : ''}</div>`;
+  if (isT && cur >= 0 && show.includes(cur) && !sOf(d, steps[cur].id).st) {
+    const L = lore(steps[cur], set), a = mins[cur], b = x.end[cur], t = b > a ? Math.max(0, Math.min(1, (now - a) / (b - a))) : 1;
+    if (L.m) h += `<div class="mon${b - now <= 10 ? ' near' : ''}" id="mon" data-k="${mk}" data-t="${t.toFixed(3)}">${mon(L.c)}</div>`;
+  }
+  h += '</div></section>' + dialogHtml(x, show);
+  if (S.sheet) { const i = steps.findIndex(s => s.id === S.sheet); if (i >= 0) h += sheetHtml(steps[i], i, x, lvl(i)); }
+  return h;
+}
+function dialogHtml(x, show) {
+  const {d, steps, mins, isT, now, cur, c, set} = x, lv = i => show.includes(i) ? `Level ${show.indexOf(i) + 1} (${short(steps[i])})` : short(steps[i]);
+  let say = '', wave = false, acts = '';
+  if (!isT) {
+    say = `Ini peta ${dayLong(S.sel)}. Kamu menaklukkan ${c.ok + c.adj} dari ${c.app} level${c.miss ? `, monster merebut ${c.miss}` : ''}.`;
+    acts = '<button class="btn pri" data-a="dtoday">Kembali ke hari ini</button>';
+  } else if (cur === -2) {
+    const sM = hm(set.sleepMax) ?? 1290;
+    say = now > sM ? 'Kabut Begadang sudah masuk benteng! Matikan layar dan tidur sekarang juga.' : `Semua level hari ini sudah lewat. Kabut Begadang tiba ${dur(sM - now)} lagi, jadi tidur sebelum ${fmt(sM)} supaya Tahajjud besok aman.`;
+    acts = '<button class="btn pri" data-a="tab" data-t="ref">Tutup hari · refleksi</button>';
+  } else if (cur === -1) {
+    const ni = x.next;
+    say = ni >= 0 ? `Ssst… Pelita lagi isi tenaga. Bangun ${steps[ni].lbl || fmt(mins[ni])} untuk ${lv(ni)}.` : 'Ssst… waktunya istirahat.';
+    if (ni >= 0) acts = `<button class="btn pri" data-a="node" data-id="${esc(steps[ni].id)}">Buka ${esc(short(steps[ni]))}</button>`;
+  } else {
+    const s = steps[cur], st = sOf(d, s.id).st, L = lore(s, set), left = x.end[cur] - now, nx = x.next >= 0 ? steps[x.next] : null, nxT = nx ? (nx.lbl || fmt(mins[x.next])) : '';
+    if (st === 'ok') say = `${lv(cur)} beres! ${L.m ? L.m + ' kabur terbirit-birit.' : 'Mantap.'} ${nx ? `Berikutnya ${short(nx)}, jam ${nxT}.` : 'Tinggal tutup hari.'}`;
+    else if (st === 'adj') say = `${lv(cur)} lolos dengan penyesuaian. Tetap dihitung maju! ${nx ? `Berikutnya ${short(nx)}, jam ${nxT}.` : ''}`;
+    else if (st === 'miss') say = `${L.m || 'Monster'} merebut ${lv(cur)}. Tidak apa, rebut level berikutnya${nx ? ': ' + short(nx) : ''}!`;
+    else if (st === 'na') say = `${lv(cur)} dilewati sesuai aturan. ${nx ? 'Lanjut ke ' + short(nx) + '.' : ''}`;
+    else { wave = !!L.m && left <= 10; say = (L.m ? (left <= 10 ? `Awas! ${L.m} menyerang dalam ${dur(left)}! ` : left <= 30 ? `${L.m} makin dekat, ${dur(left)} lagi! ` : `${L.m} mengintai, masih ada ${dur(left)}. `) : `Sisa waktu ${dur(left)}. `) + L.q; }
+    acts = st ? (nx ? `<button class="btn pri" data-a="node" data-id="${esc(nx.id)}">Buka ${esc(short(nx))}</button><button class="btn ghost2" data-a="node" data-id="${esc(s.id)}">Lihat level</button>` : '<button class="btn pri" data-a="tab" data-t="ref">Tutup hari · refleksi</button>')
+      : `<button class="btn pri" data-a="st" data-id="${esc(s.id)}" data-v="ok" ${S.ready ? '' : 'disabled'}>✓ Selesai: ${esc(short(s))}</button><button class="btn ghost2" data-a="node" data-id="${esc(s.id)}">Lainnya</button>`;
+  }
+  const od = isT ? show.filter(i => x.ended[i] && !sOf(d, steps[i].id).st).length : 0, late = cur === -2 && now > (hm(set.sleepMax) ?? 1290);
+  if (od && !late) say += cur === -2 ? ` ${od} level belum ditandai: tandai cepat, lalu tidur.` : ` ${od} level tertinggal belum ditandai, ketuk tanda “!” di peta.`;
+  else if (od && late) say += ' Level yang belum ditandai bisa diisi besok pagi.';
+  return `<section class="dlg"><div class="wrap dlgin">${wave ? '<p class="wave">Gelombang monster datang!</p>' : ''}<div class="drow2"><span class="por">${pel(isT && cur < 0)}</span><div><b class="who">Pelita</b><p class="say">${esc(say.trim())}</p></div></div><div class="dact">${acts}<button class="ib2" data-a="snd" aria-pressed="${snd()}" aria-label="Suara efek">${sndIcon()}</button></div></div></section>`;
+}
+function sheetHtml(s, i, x, k) {
+  const L = lore(s, x.set), st = sOf(x.d, s.id).st || '';
+  return `<div class="shbg" data-a="shclose"></div><section class="sheet" role="dialog" aria-modal="true" aria-label="${esc(s.ti)}"><div class="shtop">${k ? `<span class="lvl">Level ${k}</span>` : ''}<b class="n">${esc(s.lbl || fmt(x.mins[i]))}</b>${st ? `<i class="chip ${esc(st)}">${ST[st] || ''}</i>` : ''}<button class="ib3" data-a="shclose" aria-label="Tutup">✕</button></div><h2>${esc(s.ti)}</h2><div class="foe">${L.m ? `<span class="mm">${mon(L.c)}</span>` : ''}<span>${L.m ? `<b>${esc(L.m)}</b> ${esc(L.f)}<br>` : ''}${esc(L.q)}</span></div>${stepBody(s, i, x, true)}</section>`;
+}
+function layoutMap() {
+  const box = $('#mapin'); if (!box) return;
+  const nodes = [...box.querySelectorAll('.nd')], n = nodes.length, cols = 4, rows = Math.ceil((n + 1) / cols);
+  const navH = ($('#tabs') && $('#tabs').offsetHeight) || 60, dlg = $('.dlg'), dlgH = dlg ? dlg.offsetHeight : 150;
+  const topDoc = box.getBoundingClientRect().top + window.scrollY, avail = window.innerHeight - topDoc - navH - dlgH;
+  const padT = 16, padB = 12, rowH = Math.max(78, Math.min(104, Math.floor((avail - padT - padB) / rows))), H = padT + rows * rowH + padB;
+  const pos = k => { const r = Math.floor(k / cols), c = k % cols, cc = r % 2 ? cols - 1 - c : c; return {x: (cc + .5) / cols, y: padT + r * rowH + 20, r}; };
+  box.style.height = H + 'px';
+  nodes.forEach((el, k) => { const p = pos(k); el.style.left = (p.x * 100) + '%'; el.style.top = (p.y - 20) + 'px'; });
+  const put2 = (el, p) => { if (el) { el.style.left = (p.x * 100) + '%'; el.style.top = (p.y - 20) + 'px'; } };
+  put2($('#flag'), pos(n));
+  const mc = $('#mc'); if (mc) put2(mc, pos(+mc.dataset.k));
+  const mo = $('#mon'); if (mo) { const a = pos(+mo.dataset.k), b = pos(+mo.dataset.k + 1), t = +mo.dataset.t; mo.style.left = ((b.x + (a.x - b.x) * (.15 + t * .7)) * 100) + '%'; mo.style.top = (b.y + (a.y - b.y) * (.15 + t * .7)) + 'px'; }
+  const P = [...Array(n + 1)].map((_, k) => pos(k)), dOf = Q => Q.map((p, k) => { const X = (p.x * 1000).toFixed(1); if (!k) return `M${X} ${p.y}`; const a = Q[k - 1]; if (a.r === p.r) return `L${X} ${p.y}`; const bx = (a.x > .5 ? Math.min(990, a.x * 1000 + 105) : Math.max(10, a.x * 1000 - 105)).toFixed(1); return `C${bx} ${a.y} ${bx} ${p.y} ${X} ${p.y}`; }).join(' ');
+  const reach = +box.dataset.reach, all = dOf(P), done = reach > 0 ? dOf(P.slice(0, reach + 1)) : '';
+  const svg = $('#road'); svg.setAttribute('viewBox', `0 0 1000 ${H}`); svg.style.height = H + 'px';
+  svg.innerHTML = `<path class="r0" d="${all}"/><path class="r1" d="${all}"/><path class="r2" d="${all}"/>${done ? `<path class="rp" d="${done}"/>` : ''}`;
+}
+function vHari() {
+  const x = ctx(S.sel), {d, steps, mins, isT, cur} = x, bm = !!(d && d.mode === 'bm'), dis = S.ready ? '' : 'disabled';
+  S.curKey = cur >= 0 ? steps[cur].id : 'n' + cur;
+  let h = `<section class="band"><div class="wrap" id="hero">${heroInner(x)}</div></section><section class="wrap pad">`;
+  if (S.conn === 'off') h += '<p class="note">Mode pratinjau: catatan di tampilan ini tidak tersimpan.</p>';
+  if (S.ready && !Object.keys(S.days).length) h += '<div class="intro"><b>Cara pakai</b><ol><li>Ikuti langkah sesuai jamnya. Kartu “Sekarang” di atas selalu menunjukkan posisimu.</li><li>Tandai tiap langkah: Selesai, Disesuaikan, atau Terlewat. Kalau meleset, tulis catatan penyesuaiannya.</li><li>Malamnya isi Refleksi: pilah mana yang “hari ini saja” dan mana yang “template perlu diubah”.</li><li>Ubah Ideal Day di Atur. Tiap perubahan tersimpan sebagai versi baru beserta alasannya.</li></ol></div>';
+  if (isT && d && d.v && +d.v !== +S.cfg.v) h += `<div class="note">Hari ini masih memakai template v${+d.v}. <button class="lnk" data-a="vday">Pakai v${+S.cfg.v} untuk hari ini</button></div>`;
+  h += `<div class="seg" role="group" aria-label="Tampilan langkah"><button data-a="mode" data-m="ideal" aria-pressed="${!bm}" ${dis}>Semua langkah</button><button data-a="mode" data-m="bm" aria-pressed="${bm}" ${dis}>Bare Minimum saja</button></div>`;
+  if (bm) h += '<p class="mode-x">Hari lagi kacau? Jaga lantainya dulu: langkah bertanda BM. Langkah lain tetap bisa ditandai lewat “Semua langkah”.</p>';
+  if (isT) { const od = steps.filter((s, i) => x.ended[i] && !sOf(d, s.id).st && (!bm || s.bm)); if (od.length) h += `<button class="due" data-a="jump" data-id="${esc(od[0].id)}">${od.length} langkah sudah lewat tapi belum ditandai →</button>`; }
+  let lastP = '';
+  steps.forEach((s, i) => { if (bm && !s.bm) return; const p = period(s, mins[i]); if (p !== lastP) { h += `<h2 class="ph">${p}</h2>`; lastP = p; } h += stepHtml(s, i, x); });
+  return h + '<div class="cta"><button class="btn pri" data-a="tab" data-t="ref">Tutup hari · isi refleksi</button></div></section>';
+}
+function stats7() {
+  const ds = [0,1,2,3,4,5,6].map(k => addDays(S.today, -k));
+  return S.cfg.steps.map(s => { const o = {s, ok:0, adj:0, miss:0, n:0}; for (const dt of ds) { const t = sOf(S.days[dt], s.id).st; if (t === 'ok' || t === 'adj' || t === 'miss') { o.n++; o[t]++; } } o.bad = o.adj + o.miss; return o; });
+}
+function pattern7() {
+  const top = stats7().filter(o => o.bad >= 2).sort((a, b) => b.bad - a.bad || b.miss - a.miss).slice(0, 3);
+  let h = '<h2 class="h">Pola 7 hari terakhir</h2>';
+  h += top.length ? `<ul class="top">${top.map(o => `<li><b>${esc(o.s.ti)}</b><span>meleset ${o.bad}× dari ${o.n} hari tercatat</span></li>`).join('')}</ul>` : '<p class="mut">Belum ada pola. Butuh beberapa hari catatan dulu.</p>';
+  return h + '<p class="mut sm">Patokan: meleset 3 dari 7 hari atau lebih berarti kandidat kuat untuk diubah. Kalau baru sekali-dua, biasanya cukup “hari ini saja”.</p><button class="lnk" data-a="tab" data-t="riw">Lihat pola lengkap →</button>';
+}
+function vRef() {
+  const x = ctx(S.sel), {date, d, steps, c} = x, r = (d && d.r) || {}, dis = S.ready ? '' : 'disabled';
+  const pct = c.app ? Math.round(c.ok / c.app * 100) : 0, run = c.app ? (c.ok + c.adj) / c.app : 0;
+  const sug = (c.ok + c.adj + c.miss) ? (run >= .75 ? 'jalan' : run >= .45 ? 'sendat' : 'henti') : '';
+  let h = `<section class="band"><div class="wrap"><p class="kick">Refleksi · ${esc(dayLong(date))}</p><h1><span class="n big">${pct}%</span> sesuai Ideal Day</h1><p class="sub">${c.ok} selesai · ${c.adj} disesuaikan · ${c.miss} terlewat${c.na ? ' · ' + c.na + ' tidak berlaku' : ''}${c.un ? ' · ' + c.un + ' belum ditandai' : ''}</p><div class="prog">${pbar(c)}<p>Bare Minimum <b class="n">${c.bmDone}/${c.bmApp}</b>${c.bmApp && c.bmDone === c.bmApp ? ', lantainya terjaga.' : ''}</p></div></div></section><section class="wrap pad">`;
+  if (c.un) h += `<button class="due" data-a="tab" data-t="hari">${c.un} langkah belum ditandai. Tandai dulu di Hari ini →</button>`;
+  h += `<h2 class="h">Status hari ini</h2><div class="seg st3">${Object.entries(RS).map(([k, l]) => `<button class="r-${k}" data-a="rst" data-v="${k}" aria-pressed="${r.st === k}" ${dis}><i></i>${l}${!r.st && sug === k ? '<small>saran</small>' : ''}</button>`).join('')}</div>`;
+  const mel = steps.filter(s => { const t = sOf(d, s.id).st; return t === 'adj' || t === 'miss'; });
+  h += '<h2 class="h">Yang meleset dari Ideal Day</h2>';
+  if (!mel.length) h += `<p class="mut">${c.ok + c.na ? 'Tidak ada yang meleset hari ini.' : 'Belum ada langkah yang ditandai.'}</p>`;
+  else {
+    h += '<p class="mut sm">Pilah: cuma kejadian hari ini, atau memang template-nya yang perlu diubah?</p>';
+    h += mel.map(s => {
+      const ss = sOf(d, s.id), a = (r.adj && r.adj[s.id]) || {}, id = esc(s.id);
+      return `<div class="mel"><p class="mt"><i class="chip ${esc(ss.st)}">${ST[ss.st]}</i><b>${esc(s.ti)}</b></p>${ss.n ? `<p class="mn">${esc(ss.n)}</p>` : '<p class="mn mut">Belum ada catatan.</p>'}${ss.tg && ss.tg.length ? `<p class="mtg">${ss.tg.map(esc).join(' · ')}</p>` : ''}<div class="seg"><button data-a="rk" data-id="${id}" data-k="once" aria-pressed="${a.k === 'once'}" ${dis}>Hari ini saja</button><button data-a="rk" data-id="${id}" data-k="chg" aria-pressed="${a.k === 'chg'}" ${dis}>Ubah template</button></div>${a.k === 'chg' ? `<label class="lab" for="u-${id}">Usulan perubahan</label><input id="u-${id}" data-a="ru" data-id="${id}" value="${esc(a.u || '')}" placeholder="mis. geser jam, pecah jadi 2, atau hapus" ${dis}>${a.st === 'done' ? '<p class="mut sm">Sudah diterapkan ke template.</p>' : a.st === 'drop' ? '<p class="mut sm">Diabaikan.</p>' : ''}` : ''}</div>`;
+    }).join('');
+  }
+  h += `<label class="h" for="r-keep">Yang relevan &amp; mau dipertahankan</label><textarea id="r-keep" data-a="rf" data-f="keep" rows="3" placeholder="Bagian mana yang paling membantu hari ini?" ${dis}>${esc(r.keep || '')}</textarea>`;
+  h += `<label class="h" for="r-chg">Yang tidak relevan / mau disesuaikan</label><textarea id="r-chg" data-a="rf" data-f="chg" rows="3" placeholder="Bagian mana yang tidak realistis? Kenapa?" ${dis}>${esc(r.chg || '')}</textarea>`;
+  h += `<label class="h" for="r-next">Langkah pertama besok</label><input id="r-next" data-a="rf" data-f="next" value="${esc(r.next || '')}" placeholder="Satu hal yang paling mau dijaga besok" ${dis}>`;
+  h += '<div class="acts"><button class="btn pri" data-a="wa">Salin ringkasan untuk WA</button></div>';
+  return h + pattern7() + '</section>';
+}
+function vRiw() {
+  const ds = [6,5,4,3,2,1,0].map(k => addDays(S.today, -k));
+  const vals = ds.map(dt => S.days[dt]).filter(Boolean).map(d => counts(stepsOf(d), d)).filter(c => c.ok + c.adj + c.miss).map(c => c.app ? c.ok / c.app : 0);
+  const avg = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length * 100) : null;
+  let h = `<section class="band"><div class="wrap"><p class="kick">Riwayat · 7 hari terakhir</p><h1>${avg == null ? 'Belum ada catatan' : `<span class="n big">${avg}%</span> rata-rata sesuai`}</h1><p class="sub">${avg == null ? 'Tandai langkah di tab Hari ini, polanya muncul di sini.' : vals.length + ' hari tercatat. Dari sini kelihatan bagian mana yang relevan dan mana yang perlu diubah.'}</p></div></section><section class="wrap pad">`;
+  h += `<h2 class="h">Per langkah</h2><p class="mut sm">✓ selesai · ≈ disesuaikan · ✕ terlewat · – tidak berlaku</p><div class="scroll"><table class="grid"><thead><tr><th>Langkah</th>${ds.map(dt => { const D = parse(dt); return `<th><small>${HS[D.getDay()]}</small><b>${D.getDate()}</b></th>`; }).join('')}</tr></thead><tbody>${S.cfg.steps.map(s => `<tr><td>${esc(s.ti)}</td>${ds.map(dt => { const t = sOf(S.days[dt], s.id).st || ''; return `<td><i class="cell ${esc(t)}" title="${t ? esc(ST[t] || '') : 'Belum ditandai'}">${SYM[t] || ''}</i></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
+  let sum = 0, over = 0, beli = 0;
+  for (const dt of ds) { const L = S.days[dt] && S.days[dt].lunch; if (L && L.b === false && +L.rp) { beli++; sum += +L.rp; if (+L.rp > (+S.cfg.set.lunch || 0)) over++; } }
+  if (beli) h += `<p class="note">Beli makan siang ${beli}× dalam 7 hari: <b>${rp(sum)}</b>${over ? ` · ${over}× lewat batas ${rp(S.cfg.set.lunch)}` : ' · semua di bawah batas'}</p>`;
+  const list = Object.values(S.days).filter(d => d && d.date && d.date <= S.today).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30);
+  h += '<h2 class="h">Per hari</h2>';
+  h += list.length ? `<ul class="days">${list.map(d => { const c = counts(stepsOf(d), d), p = c.app ? Math.round(c.ok / c.app * 100) : 0, r = d.r || {}; return `<li><button data-a="openday" data-d="${esc(d.date)}"><span class="dd"><b>${esc(dayShort(d.date))}</b>${RS[r.st] ? `<i class="rs r-${esc(r.st)}">${RS[r.st]}</i>` : ''}${d.mode === 'bm' ? '<i class="op">mode BM</i>' : ''}</span>${pbar(c, 1)}<span class="dn"><b class="n">${p}%</b> sesuai · BM ${c.bmDone}/${c.bmApp}${d.sleep ? ' · tidur ' + esc(String(d.sleep).replace(':', '.')) : ''}</span>${r.next ? `<span class="dx">Besok: ${esc(r.next)}</span>` : ''}</button></li>`; }).join('')}</ul>` : '<p class="mut">Belum ada hari yang tercatat.</p>';
+  return h + '</section>';
+}
+function usulanOpen() {
+  const out = [];
+  for (const d of Object.values(S.days)) {
+    const adj = d && d.r && d.r.adj; if (!adj) continue;
+    for (const [sid, a] of Object.entries(adj)) if (a && a.k === 'chg' && (!a.st || a.st === 'open')) { const s = stepsOf(d).find(t => t.id === sid) || S.cfg.steps.find(t => t.id === sid); out.push({date:d.date, sid, u:a.u || '', ti: s ? s.ti : sid}); }
+  }
+  return out.sort((a, b) => b.date.localeCompare(a.date));
+}
+const draftBar = () => `<div class="draft" id="draft"><p><b>Perubahan belum disimpan</b></p><label class="lab" for="dwhy">Alasan perubahan</label><input id="dwhy" data-a="dwhy" value="${esc(S.why)}" placeholder="mis. Tahajjud terlewat 4× minggu ini"><div class="acts sm"><button class="btn ghost" data-a="dcancel">Batal</button><button class="btn pri" data-a="dsave">Simpan jadi v${(+S.cfg.v || 1) + 1}</button></div></div>`;
+function edRow(s, i, len, pt) {
+  const id = esc(s.id), open = !!S.edOpen[s.id], mode = s.tk === 'pr' ? s.p : 'fix';
+  let h = `<li class="er${open ? ' open' : ''}" id="ed-${id}"><button class="eh" data-a="edtog" data-id="${id}" aria-expanded="${open}"><b class="n">${s.lbl ? esc(s.lbl) : fmt(stepMin(s, pt))}</b><span>${esc(s.ti || 'Langkah')}</span>${s.bm ? '<i class="bm">BM</i>' : ''}</button>`;
+  if (open) {
+    h += `<div class="ef"><label class="lab" for="e-ti-${id}">Judul</label><input id="e-ti-${id}" data-a="ef" data-id="${id}" data-f="ti" value="${esc(s.ti || '')}">`;
+    h += `<div class="two"><div><label class="lab" for="e-tk-${id}">Waktu</label><select id="e-tk-${id}" data-a="etk" data-id="${id}">${[['fix','Jam tetap']].concat(PR.map(k => [k, 'Ikut ' + PRL[k]])).map(([v, l]) => `<option value="${v}"${mode === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div><div>`;
+    h += s.tk === 'pr' ? `<label class="lab" for="e-o-${id}">Selisih (menit)</label><input id="e-o-${id}" type="number" inputmode="numeric" step="5" data-a="ef" data-id="${id}" data-f="o" value="${+s.o || 0}">` : `<label class="lab" for="e-at-${id}">Jam</label><input id="e-at-${id}" type="time" data-a="ef" data-id="${id}" data-f="at" value="${esc(s.at || '')}">`;
+    h += `</div></div><label class="lab" for="e-du-${id}">Lama (menit, opsional)</label><input id="e-du-${id}" type="number" inputmode="numeric" step="5" min="0" data-a="ef" data-id="${id}" data-f="du" value="${+s.du > 0 ? +s.du : ''}" placeholder="Kosong = sampai langkah berikutnya"><label class="lab" for="e-sh-${id}">Nama di peta (opsional)</label><input id="e-sh-${id}" data-a="ef" data-id="${id}" data-f="sh" value="${esc(s.sh || '')}" placeholder="${esc(short(s))}" maxlength="14"><label class="lab" for="e-lbl-${id}">Label waktu (opsional)</label><input id="e-lbl-${id}" data-a="ef" data-id="${id}" data-f="lbl" value="${esc(s.lbl || '')}" placeholder="mis. Semalam, 10–11">`;
+    h += `<label class="lab" for="e-it-${id}">Rincian (satu per baris)</label><textarea id="e-it-${id}" rows="${Math.max(2, (s.it || []).length)}" data-a="ef" data-id="${id}" data-f="it">${esc((s.it || []).join('\n'))}</textarea>`;
+    h += `<label class="lab" for="e-nt-${id}">Catatan / aturan</label><input id="e-nt-${id}" data-a="ef" data-id="${id}" data-f="nt" value="${esc(s.nt || '')}">`;
+    if (s.rule) h += `<p class="mut sm">Aturan khusus: ${esc(RULE[s.rule] || s.rule)}. Angkanya diatur di bagian Batas &amp; aturan.</p>`;
+    h += `<div class="chk"><label><input type="checkbox" data-a="ec" data-id="${id}" data-f="opt"${s.opt ? ' checked' : ''}> Opsional (boleh “Tidak berlaku”)</label><label><input type="checkbox" data-a="ec" data-id="${id}" data-f="bm"${s.bm ? ' checked' : ''}> Termasuk Bare Minimum</label></div>`;
+    h += `<div class="acts sm"><button class="btn" data-a="eup" data-id="${id}"${i === 0 ? ' disabled' : ''}>↑ Naik</button><button class="btn" data-a="edn" data-id="${id}"${i === len - 1 ? ' disabled' : ''}>↓ Turun</button><button class="btn danger" data-a="edel" data-id="${id}">Hapus</button></div></div>`;
+  }
+  return h + '</li>';
+}
+function vAtur() {
+  const steps = S.draft || S.cfg.steps, set = S.cfg.set, pt = times(S.today), n = +S.cfg.v || 1, us = usulanOpen(), cv = S.vers[n];
+  let h = `<section class="band"><div class="wrap"><p class="kick">Atur Ideal Day</p><h1>Template <span class="n">v${n}</span></h1><p class="sub">${S.cfg.steps.length} langkah · ${S.cfg.steps.filter(s => s.bm).length} bertanda Bare Minimum${cv && cv.at ? ' · sejak ' + esc(dayShort(ymd(new Date(cv.at)))) : ''}</p></div></section><section class="wrap pad">`;
+  if (S.flash && Date.now() - S.flashAt < 8000) h += `<p class="note">${esc(S.flash)}</p>`;
+  h += `<h2 class="h">Usulan dari refleksi${us.length ? `<span class="cnt">${us.length}</span>` : ''}</h2>`;
+  h += us.length ? us.map(u => `<div class="us"><p><b>${esc(u.ti)}</b> <span class="mut">· ${esc(dayShort(u.date))}</span></p><p>${u.u ? esc(u.u) : '<span class="mut">Perlu diubah (belum ada usulan)</span>'}</p><div class="acts sm"><button class="btn" data-a="usedit" data-id="${esc(u.sid)}">Ubah langkah ini</button><button class="btn" data-a="usdone" data-d="${esc(u.date)}" data-id="${esc(u.sid)}">Sudah diterapkan</button><button class="btn ghost" data-a="usdrop" data-d="${esc(u.date)}" data-id="${esc(u.sid)}">Abaikan</button></div></div>`).join('') : '<p class="mut">Belum ada. Usulan muncul dari Refleksi saat kamu memilih “Ubah template”.</p>';
+  h += `<h2 class="h">Langkah-langkah</h2><p class="mut sm">Perubahan dikumpulkan dulu, lalu disimpan sebagai versi baru beserta alasannya, supaya Ideal Day tidak berubah-ubah karena satu hari yang berat. Hari yang sudah berjalan tetap memakai versinya.</p><div id="edsec"><ol class="ed">${steps.map((s, i) => edRow(s, i, steps.length, pt)).join('')}</ol><button class="btn" data-a="edadd">+ Tambah langkah</button>${S.draft ? draftBar() : ''}</div>`;
+  const vs = Object.values(S.vers).filter(v => v && v.v).sort((a, b) => b.v - a.v);
+  h += '<h2 class="h">Riwayat versi</h2>' + (vs.length ? `<ul class="vers">${vs.map(v => `<li><b class="n">v${+v.v}</b><span>${v.at ? esc(dayShort(ymd(new Date(v.at)))) : ''}${v.why ? ' · ' + esc(v.why) : ''}</span>${+v.v !== n ? `<button class="lnk" data-a="vuse" data-v="${+v.v}">Pakai lagi</button>` : '<i class="op">aktif</i>'}</li>`).join('')}</ul>` : '<p class="mut">v1 · versi awal.</p>');
+  const ci = CITIES.findIndex(c => c[0] === set.city);
+  h += `<h2 class="h">Jadwal shalat</h2><p class="mut sm">Dihitung otomatis dengan metode Kemenag (Subuh 20°, Isya 18°). Hari ini: ${PR.map(k => PRL[k] + ' ' + fmt(pt[k])).join(' · ')}. Kalau beda dengan jadwal masjidmu, pakai koreksi.</p>`;
+  h += `<label class="lab" for="s-city">Kota / kabupaten</label><select id="s-city" data-a="scity">${CITIES.map(c => `<option${c[0] === set.city ? ' selected' : ''}>${esc(c[0])}</option>`).join('')}<option value="__"${ci < 0 ? ' selected' : ''}>Lainnya (isi koordinat)</option></select>`;
+  if (ci < 0) h += `<div class="two"><div><label class="lab" for="s-lat">Lintang</label><input id="s-lat" inputmode="decimal" data-a="sf" data-f="lat" value="${esc(set.lat)}"></div><div><label class="lab" for="s-lng">Bujur</label><input id="s-lng" inputmode="decimal" data-a="sf" data-f="lng" value="${esc(set.lng)}"></div></div>`;
+  h += `<div class="two"><div><label class="lab" for="s-corr">Koreksi (± menit)</label><input id="s-corr" type="number" inputmode="numeric" data-a="sf" data-f="corr" value="${+set.corr || 0}"></div><div><label class="lab" for="s-iq">Adzan → iqamah (menit)</label><input id="s-iq" type="number" inputmode="numeric" data-a="sf" data-f="iq" value="${+set.iq || 0}"></div></div>`;
+  h += `<h2 class="h">Batas &amp; aturan</h2><div class="two"><div><label class="lab" for="s-antar">Batas jam pertama (opsional)</label><input id="s-antar" type="time" data-a="sf" data-f="antar" value="${esc(set.antar)}"></div><div><label class="lab" for="s-lunch">Maks beli makan siang (Rp)</label><input id="s-lunch" type="number" inputmode="numeric" step="1000" data-a="sf" data-f="lunch" value="${+set.lunch || 0}"></div></div>`;
+  h += `<div class="two"><div><label class="lab" for="s-yoga">Yoga hanya sebelum</label><input id="s-yoga" type="time" data-a="sf" data-f="yoga" value="${esc(set.yoga)}"></div><div><label class="lab" for="s-sleepT">Target tidur</label><input id="s-sleepT" type="time" data-a="sf" data-f="sleepT" value="${esc(set.sleepT)}"></div></div>`;
+  h += `<div class="two"><div><label class="lab" for="s-sleepMax">Paling lambat tidur</label><input id="s-sleepMax" type="time" data-a="sf" data-f="sleepMax" value="${esc(set.sleepMax)}"></div><div></div></div>`;
+  h += '<h2 class="h">Cadangan</h2><p class="mut sm">Catatanmu tersimpan otomatis dan hanya terbaca olehmu. Salin datanya kalau mau dipindah ke aplikasi lain.</p><button class="btn" data-a="backup">Salin semua data (JSON)</button>';
+  return h + '</section>';
+}
+
+const typing = () => { const a = document.activeElement; if (!a || !$('#app').contains(a)) return false; return a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !['checkbox','radio','button','submit'].includes(a.type)); };
+function render() {
+  if (typing()) { S.pend = true; paintSync(); return; }
+  S.pend = false;
+  $('#app').innerHTML = S.tab === 'peta' ? vPeta() : S.tab === 'ref' ? vRef() : S.tab === 'riw' ? vRiw() : S.tab === 'atur' ? vAtur() : vHari();
+  document.body.classList.toggle('lock', S.tab === 'peta' && !!S.sheet);
+  if (S.tab === 'peta') layoutMap();
+  for (const b of document.querySelectorAll('#tabs button')) { if (b.dataset.t === S.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+  paintSync();
+  if (S.scrollTo) { const el = document.getElementById(S.scrollTo); S.scrollTo = null; if (el) el.scrollIntoView({block:'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }
+  if (S.focus) { const el = document.getElementById(S.focus); S.focus = null; if (el) el.focus({preventScroll:true}); }
+}
+
+// Teks salinan
+function waText(date) {
+  const x = ctx(date), {d, steps, c, set} = x, r = (d && d.r) || {}, one = t => String(t || '').replace(/\s+/g, ' ').trim();
+  const pct = c.app ? Math.round(c.ok / c.app * 100) : 0, L = ['*IDEAL DAY · ' + dayLong(date) + '*'];
+  if (RS[r.st]) L.push('*Status:* _' + RS[r.st] + '_');
+  L.push(`*Selesai:* _${c.ok}/${c.app} langkah (${pct}%)_`);
+  if (c.adj || c.miss) L.push(`*Meleset:* _${c.adj} disesuaikan, ${c.miss} terlewat_`);
+  L.push(`*Bare Minimum:* _${c.bmDone}/${c.bmApp}_`);
+  if (d && d.sleep) L.push('*Tidur semalam:* _' + String(d.sleep).replace(':', '.') + '_');
+  const Ln = d && d.lunch;
+  if (Ln && Ln.b === true) L.push('*Makan siang:* _bawa bekal_');
+  else if (Ln && Ln.b === false) L.push('*Makan siang:* _beli ' + (+Ln.rp ? rp(Ln.rp) : '-') + ((+Ln.rp || 0) > (+set.lunch || 0) ? ', lewat batas' : '') + '_');
+  const mel = steps.filter(s => { const t = sOf(d, s.id).st; return t === 'adj' || t === 'miss'; });
+  if (mel.length) { L.push('*Catatan penyesuaian:*'); for (const s of mel) { const ss = sOf(d, s.id); L.push('- ' + s.ti + ' (' + ST[ss.st].toLowerCase() + ')' + (ss.n ? ': _' + one(ss.n) + '_' : '')); } }
+  const us = mel.filter(s => r.adj && r.adj[s.id] && r.adj[s.id].k === 'chg');
+  if (us.length) { L.push('*Usulan ubah template:*'); for (const s of us) L.push('- ' + s.ti + (r.adj[s.id].u ? ': _' + one(r.adj[s.id].u) + '_' : '')); }
+  if (r.keep) L.push('*Dipertahankan:* _' + one(r.keep) + '_');
+  if (r.chg) L.push('*Disesuaikan:* _' + one(r.chg) + '_');
+  if (r.next) L.push('*Langkah pertama besok:* _' + one(r.next) + '_');
+  return L.join('\n');
+}
+const backupText = () => JSON.stringify({app:'Ideal Day', disalin:new Date().toString(), cfg:S.cfg, versi:S.vers, hari:S.days}, null, 1);
+function showBox(text) {
+  const m = document.createElement('div');
+  m.className = 'modal';
+  m.innerHTML = '<div role="dialog" aria-modal="true" aria-label="Salin teks"><p class="sm mut">Tekan lama teks di bawah, pilih semua, lalu salin.</p><textarea rows="10" readonly></textarea><div class="acts"><button class="btn pri" data-x="close">Tutup</button></div></div>';
+  const ta = m.querySelector('textarea'); ta.value = text;
+  m.addEventListener('click', e => { if (e.target === m || (e.target.dataset && e.target.dataset.x === 'close')) m.remove(); });
+  document.body.append(m); ta.focus(); ta.select();
+}
+async function copy(text, btn) {
+  try { await navigator.clipboard.writeText(text); const o = btn.textContent; btn.textContent = 'Tersalin ✓'; setTimeout(() => { btn.textContent = o; }, 1600); }
+  catch (e) { showBox(text); }
+}
+
+// Aksi
+function setStatus(id, v, hero, sheet) {
+  if (!S.ready) return;
+  const d = mkDay(S.sel), cur = d.s[id] || {}, nv = cur.st === v ? '' : v, ns = {...cur, st:nv};
+  if (nv) ns.at = Date.now(); else delete ns.at;
+  d.s[id] = ns; saveDay(S.sel);
+  if (nv) chime(nv);
+  if (nv === 'ok' || nv === 'adj') { S.fx = {id, k:nv, t:Date.now()}; setTimeout(() => { if (S.fx && S.fx.id === id) S.fx = null; }, 1700); }
+  if (sheet && (nv === 'ok' || nv === 'na')) S.sheet = null;
+  if (nv === 'adj' || nv === 'miss') { S.open[id] = true; S.focus = 'nt-' + id; if (hero) S.scrollTo = 'st-' + id; }
+  render();
+}
+function ensureDraft() { if (!S.draft) S.draft = clone(S.cfg.steps); return S.draft; }
+const dStep = id => ensureDraft().find(s => s.id === id);
+function showDraftBar() { if (!$('#draft')) { const sec = $('#edsec'); if (sec) sec.insertAdjacentHTML('beforeend', draftBar()); } }
+function edField(id, f, val) {
+  const s = dStep(id); if (!s) return;
+  if (f === 'it') s.it = val.split('\n').map(t => t.trim()).filter(Boolean);
+  else if (f === 'o') s.o = parseInt(val, 10) || 0;
+  else if (f === 'du') { const v = parseInt(val, 10); if (v > 0) s.du = v; else delete s.du; }
+  else if (f === 'lbl' || f === 'nt' || f === 'sh') { if (val.trim()) s[f] = val; else delete s[f]; }
+  else s[f] = val;
+  showDraftBar();
+}
+function saveDraft() {
+  if (!S.draft) return;
+  const n = (+S.cfg.v || 1) + 1, now = Date.now(), steps = S.draft.map(s => ({...s, ti: String(s.ti || '').trim() || 'Langkah'}));
+  if (!S.vers[+S.cfg.v || 1]) { const v0 = {v: +S.cfg.v || 1, at: S.cfg.at || now, why: (+S.cfg.v || 1) === 1 ? 'Versi awal' : '', steps: clone(S.cfg.steps)}; S.vers[v0.v] = v0; put('app/cfg/vers/v' + v0.v, v0); }
+  const vd = {v:n, at:now, why:S.why.trim(), steps}; S.vers[n] = vd; put('app/cfg/vers/v' + n, vd);
+  S.cfg = {...S.cfg, v:n, steps:clone(steps), at:now}; put('app/cfg', S.cfg);
+  S.draft = null; S.why = ''; S.edOpen = {};
+  S.flash = `Tersimpan sebagai v${n}.`; S.flashAt = Date.now();
+  render(); window.scrollTo(0, 0);
+}
+function usSet(date, id, st) { const d = S.days[date]; if (!d || !d.r || !d.r.adj || !d.r.adj[id]) return; d.r.adj[id] = {...d.r.adj[id], st}; saveDay(date); render(); }
+function setField(f, val) {
+  const set = S.cfg.set;
+  if (['antar','yoga','sleepT','sleepMax'].includes(f)) { if (hm(val) == null) return; set[f] = val; }
+  else if (f === 'lat' || f === 'lng') { const v = parseFloat(String(val).replace(',', '.')); if (!isFinite(v)) return; set[f] = v; }
+  else set[f] = Math.round(+val || 0);
+  saveCfg(); render();
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if (!b || b.disabled || /^(INPUT|TEXTAREA|SELECT)$/.test(b.tagName)) return;
+  const a = b.dataset.a, id = b.dataset.id, top = () => window.scrollTo(0, 0);
+  if (a === 'tab') { S.tab = b.dataset.t; S.sheet = null; render(); top(); }
+  else if (a === 'node') { S.sheet = id; S.showNote = {}; render(); }
+  else if (a === 'shclose') { S.sheet = null; render(); }
+  else if (a === 'snd') { try { localStorage.setItem('idealday-snd', snd() ? '0' : '1'); } catch (e) {} b.setAttribute('aria-pressed', String(snd())); b.innerHTML = sndIcon(); if (snd()) chime('ok'); }
+  else if (a === 'dprev') { S.sel = addDays(S.sel, -1); S.open = {}; S.showNote = {}; render(); }
+  else if (a === 'dnext') { if (S.sel < S.today) { S.sel = addDays(S.sel, 1); S.open = {}; S.showNote = {}; render(); } }
+  else if (a === 'dtoday') { S.sel = S.today; S.open = {}; S.showNote = {}; S.sheet = null; render(); }
+  else if (a === 'openday') { S.sel = b.dataset.d; S.tab = 'hari'; S.open = {}; S.showNote = {}; render(); top(); }
+  else if (a === 'mode') { if (!S.ready) return; const d = mkDay(S.sel); d.mode = b.dataset.m === 'bm' ? 'bm' : 'ideal'; saveDay(S.sel); render(); }
+  else if (a === 'tog') { S.open[id] = !(S.open[id] ?? (id === S.curKey && S.sel === S.today)); render(); }
+  else if (a === 'jump') { S.open[id] = true; S.scrollTo = 'st-' + id; render(); }
+  else if (a === 'st') setStatus(id, b.dataset.v, !!b.dataset.hero, !!b.dataset.sheet);
+  else if (a === 'tag') { if (!S.ready) return; const d = mkDay(S.sel), ss = {...(d.s[id] || {})}, g = b.dataset.g, tg = new Set(ss.tg || []); if (tg.has(g)) tg.delete(g); else tg.add(g); ss.tg = [...tg]; d.s[id] = ss; saveDay(S.sel); b.setAttribute('aria-pressed', String(tg.has(g))); }
+  else if (a === 'addnote') { S.showNote[id] = true; S.focus = 'nt-' + id; render(); }
+  else if (a === 'lb') { if (!S.ready) return; const d = mkDay(S.sel); d.lunch = {...(d.lunch || {}), b: b.dataset.v === '1'}; saveDay(S.sel); if (!d.lunch.b) S.focus = 'lrp'; render(); }
+  else if (a === 'vday') { const d = mkDay(S.sel); d.v = S.cfg.v; saveDay(S.sel); render(); }
+  else if (a === 'rst') { if (!S.ready) return; const d = mkDay(S.sel); d.r.st = d.r.st === b.dataset.v ? '' : b.dataset.v; saveDay(S.sel); render(); }
+  else if (a === 'rk') { if (!S.ready) return; const d = mkDay(S.sel); d.r.adj = d.r.adj || {}; const c = {...(d.r.adj[id] || {})}, k = b.dataset.k; c.k = c.k === k ? '' : k; if (c.k === 'chg' && !c.st) c.st = 'open'; d.r.adj[id] = c; saveDay(S.sel); if (c.k === 'chg') S.focus = 'u-' + id; render(); }
+  else if (a === 'wa') copy(waText(S.sel), b);
+  else if (a === 'backup') copy(backupText(), b);
+  else if (a === 'usedit') { ensureDraft(); S.edOpen = {[id]: true}; S.scrollTo = 'ed-' + id; render(); }
+  else if (a === 'usdone') usSet(b.dataset.d, id, 'done');
+  else if (a === 'usdrop') usSet(b.dataset.d, id, 'drop');
+  else if (a === 'edtog') { S.edOpen[id] = !S.edOpen[id]; render(); }
+  else if (a === 'edadd') { const s = {id: 's' + Date.now().toString(36), tk:'fix', at:'12:00', ti:'Langkah baru', it:[]}; ensureDraft().push(s); S.edOpen = {[s.id]: true}; S.scrollTo = 'ed-' + s.id; S.focus = 'e-ti-' + s.id; render(); }
+  else if (a === 'eup' || a === 'edn') { const arr = ensureDraft(), i = arr.findIndex(s => s.id === id), j = i + (a === 'eup' ? -1 : 1); if (i >= 0 && j >= 0 && j < arr.length) { [arr[i], arr[j]] = [arr[j], arr[i]]; S.scrollTo = 'ed-' + id; render(); } }
+  else if (a === 'edel') { const arr = ensureDraft(), i = arr.findIndex(s => s.id === id); if (i >= 0) { arr.splice(i, 1); render(); } }
+  else if (a === 'dcancel') { S.draft = null; S.why = ''; S.edOpen = {}; render(); }
+  else if (a === 'dsave') saveDraft();
+  else if (a === 'vuse') { const v = S.vers[b.dataset.v]; if (v && Array.isArray(v.steps)) { S.draft = clone(v.steps); S.why = 'Kembali ke v' + v.v; S.scrollTo = 'draft'; render(); } }
+});
+document.addEventListener('input', e => {
+  const el = e.target, a = el.dataset && el.dataset.a; if (!a) return;
+  const id = el.dataset.id;
+  if (a === 'note') { const d = mkDay(S.sel); d.s[id] = {...(d.s[id] || {}), n: el.value}; saveDay(S.sel, true); }
+  else if (a === 'rp') { const n = parseInt(el.value.replace(/\D/g, ''), 10) || 0, d = mkDay(S.sel); d.lunch = {...(d.lunch || {}), rp: n}; saveDay(S.sel, true); const hEl = $('#lhint'); if (hEl) { hEl.textContent = lunchMsg(d.lunch, S.cfg.set); hEl.className = 'hint' + (n > (+S.cfg.set.lunch || 0) ? ' warn' : ''); } }
+  else if (a === 'ru') { const d = mkDay(S.sel); d.r.adj = d.r.adj || {}; d.r.adj[id] = {...(d.r.adj[id] || {k:'chg', st:'open'}), u: el.value}; saveDay(S.sel, true); }
+  else if (a === 'rf') { const d = mkDay(S.sel); d.r[el.dataset.f] = el.value; saveDay(S.sel, true); }
+  else if (a === 'ef') edField(id, el.dataset.f, el.value);
+  else if (a === 'dwhy') S.why = el.value;
+});
+document.addEventListener('change', e => {
+  const el = e.target, a = el.dataset && el.dataset.a; if (!a) return;
+  const id = el.dataset.id;
+  if (a === 'it') { if (!S.ready) return; const d = mkDay(S.sel), ss = {...(d.s[id] || {})}, arr = Array.isArray(ss.it) ? [...ss.it] : []; arr[+el.dataset.i] = el.checked; for (let k = 0; k < arr.length; k++) arr[k] = !!arr[k]; ss.it = arr; d.s[id] = ss; saveDay(S.sel); }
+  else if (a === 'sleep') {
+    if (!S.ready) return;
+    const d = mkDay(S.sel), m = hm(el.value), sl = stepsOf(d).find(s => s.rule === 'sleep'); d.sleep = el.value;
+    if (m != null && sl) { const mm = m < 720 ? m + 1440 : m, t0 = hm(S.cfg.set.sleepT) ?? 1260, m0 = hm(S.cfg.set.sleepMax) ?? 1290; d.s[sl.id] = {...(d.s[sl.id] || {}), st: mm <= t0 ? 'ok' : mm <= m0 ? 'adj' : 'miss', at: Date.now()}; }
+    saveDay(S.sel); render();
+  }
+  else if (a === 'etk') { const s = dStep(id); if (!s) return; if (el.value === 'fix') { if (s.tk === 'pr') s.at = fmt(stepMin(s, times(S.today))).replace('.', ':'); s.tk = 'fix'; delete s.p; delete s.o; } else { s.tk = 'pr'; s.p = el.value; s.o = +s.o || 0; } render(); }
+  else if (a === 'ec') { const s = dStep(id); if (s) { if (el.checked) s[el.dataset.f] = true; else delete s[el.dataset.f]; } render(); }
+  else if (a === 'scity') { const set = S.cfg.set; if (el.value === '__') set.city = 'Lainnya'; else { const c = CITIES.find(c => c[0] === el.value); if (c) { set.city = c[0]; set.lat = c[1]; set.lng = c[2]; } } saveCfg(); render(); }
+  else if (a === 'sf') setField(el.dataset.f, el.value);
+});
+document.addEventListener('focusout', () => setTimeout(() => { if (S.pend && !typing()) render(); }, 80));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.sheet) { S.sheet = null; render(); } });
+let rz = 0; window.addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(layoutMap); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(true); });
+
+function tick(force) {
+  const t = ymd(new Date());
+  if (t !== S.today) { const was = S.sel === S.today; S.today = t; if (was) S.sel = t; render(); return; }
+  if (S.sel !== S.today) { if (force) render(); return; }
+  if (S.tab === 'peta') { if (!S.sheet || force) render(); return; }
+  if (S.tab !== 'hari') { if (force) render(); return; }
+  const x = ctx(S.sel), key = x.cur >= 0 ? x.steps[x.cur].id : 'n' + x.cur;
+  if (key !== S.curKey || force) render();
+  else { const hEl = $('#hero'); if (hEl && !typing()) hEl.innerHTML = heroInner(x); }
+}
+setInterval(tick, 20000);
+
+async function connect() {
+  const slowT = setTimeout(() => { if (!S.fresh) { S.slow = true; paintSync(); } }, 10000);
+  let db = null;
+  try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch (e) { db = null; }
+  if (!db) { clearTimeout(slowT); S.conn = 'off'; S.ready = true; render(); return; }
+  S.db = db; S.conn = 'db';
+  try {
+    db.doc('app/cfg').onSnapshot(sn => {
+      if (dirty.has('app/cfg')) return;
+      if (sn.exists) { const c = clone(sn.data()); if (c && Array.isArray(c.steps) && c.steps.length) S.cfg = {v: +c.v || 1, steps: c.steps, set: {...SET0, ...(c.set || {})}, at: c.at}; }
+      render();
+    }, () => {});
+    db.collection('app/cfg/days').orderBy('date', 'desc').limit(120).onSnapshot(qs => {
+      for (const ch of qs.docChanges()) {
+        const id = ch.doc.id; if (dirty.has(dayPath(id))) continue;
+        if (ch.type === 'removed') delete S.days[id];
+        else { const v = clone(ch.doc.data()); if (v && typeof v === 'object') { v.date = v.date || id; S.days[id] = v; } }
+      }
+      S.ready = true;
+      if (!qs.metadata.fromCache) { S.fresh = true; S.slow = false; clearTimeout(slowT); }
+      render();
+    }, () => { clearTimeout(slowT); S.ready = true; S.slow = false; S.errAt = Date.now(); S.err = 'Catatan tidak bisa dimuat'; render(); });
+    db.collection('app/cfg/vers').onSnapshot(qs => { for (const dc of qs.docs) { const v = clone(dc.data()); if (v && v.v) S.vers[v.v] = v; } render(); }, () => {});
+  } catch (e) { clearTimeout(slowT); S.ready = true; S.errAt = Date.now(); S.err = 'Penyimpanan tidak tersedia'; render(); }
+}
+
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({tab:S.tab, sel:S.sel, draft:S.draft, why:S.why}));
+const start = data => {
+  if (data && typeof data === 'object') {
+    if (['peta','hari','ref','riw','atur'].includes(data.tab)) S.tab = data.tab;
+    if (typeof data.sel === 'string' && /^\d{4}-\d\d-\d\d$/.test(data.sel) && data.sel <= S.today) S.sel = data.sel;
+    if (Array.isArray(data.draft)) S.draft = data.draft;
+    if (typeof data.why === 'string') S.why = data.why;
+  }
+  render(); connect();
+};
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+}
+</script>
+</body>
+</html>
