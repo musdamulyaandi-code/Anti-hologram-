@@ -10,11 +10,17 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: idealday-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults:
       run:
+        shell: bash
         working-directory: idealday
     steps:
       - uses: actions/checkout@v4
@@ -28,13 +34,25 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Install Capacitor
-        run: npm install
-
-      - name: Create Android project (first run only)
+      - name: Baca versi
+        id: ver
         run: |
-          if [ ! -d android ]; then npx cap add android; fi
-          npx cap sync android
+          V=$(tr -d ' \r\n' < VERSION)
+          echo "version=${V}.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "Ideal Day ${V}.${GITHUB_RUN_NUMBER}" | tee "$RUNNER_TEMP/build.log"
+
+      - name: Install Capacitor
+        run: npm install --no-audit --no-fund 2>&1 | tee -a "$RUNNER_TEMP/build.log"
+
+      - name: Create Android project
+        run: |
+          {
+            if [ ! -d android ]; then npx cap add android; fi
+            npx cap sync android
+          } 2>&1 | tee -a "$RUNNER_TEMP/build.log"
+
+      - name: Pasang notifikasi & alarm (kode native)
+        run: node scripts/patch-android.mjs "${GITHUB_RUN_NUMBER}" 2>&1 | tee -a "$RUNNER_TEMP/build.log"
 
       - name: Pakai kunci debug yang tetap supaya update bisa dipasang di atas
         run: |
@@ -45,18 +63,30 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon 2>&1 | tee -a "$RUNNER_TEMP/build.log"
 
       - name: Siapkan file APK
         id: apk
         run: |
-          TAG="idealday-v1.0.${GITHUB_RUN_NUMBER}"
+          TAG="idealday-v${{ steps.ver.outputs.version }}"
           cp android/app/build/outputs/apk/debug/app-debug.apk "IdealDay-${TAG}.apk"
+          ls -la "IdealDay-${TAG}.apk"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
 
       - name: Terbitkan di Releases
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.apk.outputs.tag }}
           name: Ideal Day ${{ steps.apk.outputs.tag }}
           files: idealday/IdealDay-${{ steps.apk.outputs.tag }}.apk
+
+      - name: Ringkas error kalau gagal
+        if: failure()
+        run: |
+          L="$RUNNER_TEMP/build.log"
+          [ -f "$L" ] || exit 0
+          MSG=$(grep -n -E -A3 "error:|What went wrong|ERR!|Exception|FAILED" "$L" | head -n 90 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=Build gagal::${MSG}"
+          TAIL=$(tail -n 40 "$L" | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=Akhir log::${TAIL}"
