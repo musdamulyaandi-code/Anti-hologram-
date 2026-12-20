@@ -19,6 +19,27 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}bu
 .n{font-family:"Courier Prime",ui-monospace,Menlo,monospace;font-weight:700}
 .wrap{max-width:760px;margin:0 auto}.mut{color:var(--mut)}.sm{font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.nfbw{padding:10px max(16px,env(safe-area-inset-right)) 2px max(16px,env(safe-area-inset-left))}
+.nfb{display:flex;gap:12px;align-items:center;margin:10px 0 0;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:14.5px;line-height:1.35}
+.nfbw .nfb{margin:0;padding:9px 12px;font-size:14px}
+.nfb>div{flex:1}
+.nfb b{display:block;margin-bottom:2px;font-size:15.5px}
+.nfb .btn{width:auto;flex:none}
+.nfs{list-style:none;margin:8px 0 4px;padding:0}
+.nfs li{display:flex;gap:10px;align-items:center;flex-wrap:wrap;min-height:50px;padding:6px 0;border-bottom:1px solid var(--line)}
+.nfs li span{flex:1;font-size:15px}
+.nfs li b{font-size:14px}
+.nfs li.ok b{color:var(--ok)}
+.nfs li.bad b{color:var(--adj)}
+.nfs .btn{width:auto;min-height:40px;padding:6px 14px;font-size:14px}
+.nfl{list-style:none;margin:6px 0 0;padding:0}
+.nfl li{padding:10px 0 8px;border-bottom:1px solid var(--line)}
+.nfl .n{display:inline-block;min-width:58px;color:var(--mut);font-weight:700;font-variant-numeric:tabular-nums}
+.nfl .t{font-weight:700}
+.nseg{margin:8px 0 0}
+.nseg button{min-height:40px;font-size:13.5px}
+.nfr{margin-top:16px}
+.nfr .lab{margin-bottom:0}
 </style>
 </head>
 <body>
@@ -439,8 +460,9 @@ function saveDay(date, slow) {
   const p = dayPath(date); dirty.add(p); clearTimeout(T[p]); T[p] = null;
   if (slow) T[p] = setTimeout(() => { T[p] = null; put(p, S.days[date]); }, 700); else put(p, d);
   paintSync();
+  if (!slow) nfSoon();
 }
-function saveCfg() { S.cfg.at = Date.now(); put('app/cfg', S.cfg); }
+function saveCfg() { S.cfg.at = Date.now(); put('app/cfg', S.cfg); nfSoon(); }
 function paintSync() {
   const el = $('#sync'); if (!el) return;
   const busy = Object.values(W).some(w => w.busy) || Object.values(T).some(Boolean);
@@ -526,6 +548,7 @@ function stepBody(s, i, x, sheet) {
     if (st === 'adj' || st === 'miss') h += `<div class="tags">${TAGS.map(g => `<button class="tag" data-a="tag" data-id="${id}" data-g="${esc(g)}" aria-pressed="${(ss.tg || []).includes(g)}" ${dis}>${esc(g)}</button>`).join('')}</div>`;
     h += '</div>';
   } else h += `<button class="lnk" data-a="addnote" data-id="${id}">+ Tambah catatan</button>`;
+  if (sheet) h += nfRow(s);
   return h;
 }
 function stepHtml(s, i, x) {
@@ -603,7 +626,7 @@ function vPeta() {
   const show = steps.map((s, i) => i).filter(i => !bm || steps[i].bm), xp = xpOf(steps, d), lvl = i => show.indexOf(i) + 1;
   let reach = -1; show.forEach((i, k) => { if (sOf(d, steps[i].id).st || i === cur) reach = k; });
   const cp = cur >= 0 ? lvl(cur) : 0;
-  let h = `<section class="band hud"><div class="wrap hudin"><span>${isT ? (cp ? `Level <b class="n">${cp}/${show.length}</b>` : `<b class="n">${c.ok + c.adj + c.miss + c.na}/${c.tot}</b> ditandai`) : esc(dayShort(S.sel))}${bm ? ' · mode BM' : ''}</span><span>XP <b class="n">${xp.me}</b> · Monster <b class="n">${xp.mo}</b></span></div></section>`;
+  let h = nfBanner(true) + `<section class="band hud"><div class="wrap hudin"><span>${isT ? (cp ? `Level <b class="n">${cp}/${show.length}</b>` : `<b class="n">${c.ok + c.adj + c.miss + c.na}/${c.tot}</b> ditandai`) : esc(dayShort(S.sel))}${bm ? ' · mode BM' : ''}</span><span>XP <b class="n">${xp.me}</b> · Monster <b class="n">${xp.mo}</b></span></div></section>`;
   const rowsN = Math.ceil((show.length + 1) / 4);
   const rowT = [...Array(rowsN)].map((_, r) => { const ms = show.slice(r * 4, r * 4 + 4).map(i => steps[i].rule === 'sleep' ? 0 : mins[i]); return ms.length ? ms.reduce((a, b) => a + b, 0) / ms.length : (hm(set.sleepT) ?? 1260); });
   const bg = 'linear-gradient(180deg,' + [skyAt(rowT[0], pt) + ' 0%'].concat(rowT.map((m, r) => skyAt(m, pt) + ' ' + ((r + .5) / rowsN * 100).toFixed(1) + '%'), [skyAt(rowT[rowsN - 1], pt) + ' 100%']).join(',') + ')';
@@ -684,6 +707,7 @@ function vHari() {
   S.curKey = cur >= 0 ? steps[cur].id : 'n' + cur;
   let h = `<section class="band"><div class="wrap" id="hero">${heroInner(x)}</div></section><section class="wrap pad">`;
   if (S.conn === 'off') h += '<p class="note">Mode pratinjau: catatan di tampilan ini tidak tersimpan.</p>';
+  h += nfBanner(false);
   if (S.ready && !Object.keys(S.days).length) h += '<div class="intro"><b>Cara pakai</b><ol><li>Ikuti langkah sesuai jamnya. Kartu “Sekarang” di atas selalu menunjukkan posisimu.</li><li>Tandai tiap langkah: Selesai, Disesuaikan, atau Terlewat. Kalau meleset, tulis catatan penyesuaiannya.</li><li>Malamnya isi Refleksi: pilah mana yang “hari ini saja” dan mana yang “template perlu diubah”.</li><li>Ubah Ideal Day di Atur. Tiap perubahan tersimpan sebagai versi baru beserta alasannya.</li></ol></div>';
   if (isT && d && d.v && +d.v !== +S.cfg.v) h += `<div class="note">Hari ini masih memakai template v${+d.v}. <button class="lnk" data-a="vday">Pakai v${+S.cfg.v} untuk hari ini</button></div>`;
   h += `<div class="seg" role="group" aria-label="Tampilan langkah"><button data-a="mode" data-m="ideal" aria-pressed="${!bm}" ${dis}>Semua langkah</button><button data-a="mode" data-m="bm" aria-pressed="${bm}" ${dis}>Bare Minimum saja</button></div>`;
@@ -769,6 +793,7 @@ function vAtur() {
   const steps = S.draft || S.cfg.steps, set = S.cfg.set, pt = times(S.today), n = +S.cfg.v || 1, us = usulanOpen(), cv = S.vers[n];
   let h = `<section class="band"><div class="wrap"><p class="kick">Atur Ideal Day</p><h1>Template <span class="n">v${n}</span></h1><p class="sub">${S.cfg.steps.length} langkah · ${S.cfg.steps.filter(s => s.bm).length} bertanda Bare Minimum${cv && cv.at ? ' · sejak ' + esc(dayShort(ymd(new Date(cv.at)))) : ''}</p></div></section><section class="wrap pad">`;
   if (S.flash && Date.now() - S.flashAt < 8000) h += `<p class="note">${esc(S.flash)}</p>`;
+  h += nfAtur();
   h += `<h2 class="h">Usulan dari refleksi${us.length ? `<span class="cnt">${us.length}</span>` : ''}</h2>`;
   h += us.length ? us.map(u => `<div class="us"><p><b>${esc(u.ti)}</b> <span class="mut">· ${esc(dayShort(u.date))}</span></p><p>${u.u ? esc(u.u) : '<span class="mut">Perlu diubah (belum ada usulan)</span>'}</p><div class="acts sm"><button class="btn" data-a="usedit" data-id="${esc(u.sid)}">Ubah langkah ini</button><button class="btn" data-a="usdone" data-d="${esc(u.date)}" data-id="${esc(u.sid)}">Sudah diterapkan</button><button class="btn ghost" data-a="usdrop" data-d="${esc(u.date)}" data-id="${esc(u.sid)}">Abaikan</button></div></div>`).join('') : '<p class="mut">Belum ada. Usulan muncul dari Refleksi saat kamu memilih “Ubah template”.</p>';
   h += `<h2 class="h">Langkah-langkah</h2><p class="mut sm">Perubahan dikumpulkan dulu, lalu disimpan sebagai versi baru beserta alasannya, supaya Ideal Day tidak berubah-ubah karena satu hari yang berat. Hari yang sudah berjalan tetap memakai versinya.</p><div id="edsec"><ol class="ed">${steps.map((s, i) => edRow(s, i, steps.length, pt)).join('')}</ol><button class="btn" data-a="edadd">+ Tambah langkah</button>${S.draft ? draftBar() : ''}</div>`;
@@ -834,6 +859,190 @@ async function copy(text, btn) {
   catch (e) { showBox(text); }
 }
 
+// Notifikasi & alarm (khusus APK): jadwal dihitung di sini, lalu dibunyikan kode native walau aplikasi tertutup
+const CAPX = window.Capacitor;
+const NB = CAPX && typeof CAPX.isNativePlatform === 'function' && CAPX.isNativePlatform() ? (m, o) => {
+  try {
+    const P = CAPX.Plugins && CAPX.Plugins.IdealNotif;
+    if (P && typeof P[m] === 'function') return P[m](o || {});
+    if (typeof CAPX.nativePromise === 'function') return CAPX.nativePromise('IdealNotif', m, o || {});
+  } catch (e) { return Promise.reject(e); }
+  return Promise.reject(new Error('IdealNotif tidak tersedia'));
+} : null;
+const NT0 = {on:true, pin:true, pre:0, rm:{}};
+const ntSet = () => { const n = S.cfg.set.nt || {}; return {...NT0, ...n, rm:{...(n.rm || {})}}; };
+const rmOf = (s, N) => (N || ntSet()).rm[s.id] || (s.opt ? 'q' : 's');
+const RM = {s:'🔔 Bunyi', q:'🔕 Diam', a:'⏰ Alarm'};
+const NF = {ok:null, info:null, last:'', msg:'', msgAt:0, t:0, busy:false, asked:false};
+const NF_DAYS = 10;
+
+function nfDay(date) {
+  const d = S.days[date] || null, all = stepsOf(d), bm = !!(d && d.mode === 'bm'), pt = times(date), mins = all.map(s => stepMin(s, pt)), pl = plan(all, mins, -1);
+  const idx = all.map((s, i) => i).filter(i => all[i].rule !== 'sleep' && (!bm || all[i].bm)).sort((a, b) => mins[a] - mins[b] || a - b);
+  return {date, d, all, mins, end:pl.end, idx, sl: all.find(s => s.rule === 'sleep') || null};
+}
+// Semua titik pergantian: langkah mulai, langkah selesai (jeda), jam tidur, plus alarm & pengingat sebelum mulai.
+function nfItems(days) {
+  const N = ntSet(), set = S.cfg.set, sT = hm(set.sleepT) ?? 1260, sM = hm(set.sleepMax) ?? 1290, out = [];
+  const at = (date, m) => parse(date).getTime() + Math.round(m * 60000);
+  const nxOf = (s, m) => (s.lbl || fmt(m)) + ' · ' + (s.ti || 'Langkah');
+  const done = (D, id) => !!sOf(D.d, id).st;
+  const pend = (D, T) => D.idx.filter(j => D.end[j] <= T && !D.all[j].opt && !done(D, D.all[j].id)).map(j => [D.all[j].id, short(D.all[j])]);
+  let D = nfDay(addDays(S.today, -1));
+  for (let k = -1; k < days; k++) {
+    const D2 = nfDay(addDays(S.today, k + 1)), f = D2.idx[0], tmr = f != null ? nxOf(D2.all[f], D2.mins[f]) : '';
+    const B = [...new Set(D.idx.flatMap(i => [D.mins[i], D.end[i]]))].filter(T => T >= 0 && T < sT).sort((a, b) => a - b);
+    let prev = null;
+    for (const T of B) {
+      let cur = -1;
+      for (const i of D.idx) if (D.mins[i] <= T && T < D.end[i] && (cur < 0 || D.mins[i] >= D.mins[cur])) cur = i;
+      const starts = cur >= 0 && D.mins[cur] === T, key = cur < 0 ? '' : D.all[cur].id;
+      if (key === prev && !starts) continue;
+      prev = key;
+      const ni = D.idx.find(i => D.mins[i] > T && !D.all[i].opt) ?? D.idx.find(i => D.mins[i] > T), nx = ni != null ? nxOf(D.all[ni], D.mins[ni]) : fmt(sT) + ' · Waktunya tidur';
+      if (cur >= 0) {
+        const s = D.all[cur], st = done(D, s.id), L = lore(s, set);
+        out.push({k:'s', at:at(D.date, T), d:D.date, sid:s.id, sn:short(s), ti:s.ti || 'Langkah', tm: s.lbl ? String(s.lbl) : fmt(D.mins[cur]) + '–' + fmt(D.end[cur]),
+          q: L.m ? `${L.m} datang! ${L.q}` : L.q, qd: L.m ? `${L.m} kabur terbirit-birit!` : 'Beres, mantap!', nx, pd:pend(D, T), ok:st, loud: starts && !st && rmOf(s, N) === 's'});
+      } else {
+        out.push({k:'g', at:at(D.date, T), d:D.date, sid:'', ti:'Jeda', tm:fmt(T) + '–' + fmt(ni != null ? D.mins[ni] : sT), q:'Isi tenaga dulu.', nx, pd:pend(D, T), loud:false});
+      }
+    }
+    for (const i of D.idx) {
+      const s = D.all[i], a = D.mins[i], mode = rmOf(s, N), L = lore(s, set);
+      if (done(D, s.id)) continue;
+      if (mode === 'a') out.push({k:'a', at:at(D.date, a), d:D.date, sid:s.id, ti:s.ti || 'Langkah', tm:fmt(a), q: L.m ? `${L.m} datang! ${L.q}` : L.q});
+      if (+N.pre > 0 && mode !== 'q') out.push({k:'p', at:at(D.date, a - N.pre), d:D.date, sid:s.id, ti:s.ti || 'Langkah', tm:fmt(a), q:`${N.pre} menit lagi. Siap-siap${L.m ? ', ' + L.m + ' sudah mengintai!' : '!'}`});
+    }
+    const mode = D.sl ? rmOf(D.sl, N) : 's';
+    out.push({k:'e', at:at(D.date, sT), d:D.date, sid:'', ti:'Waktunya tidur', tm:fmt(sT), q:`Kabut Begadang mendekat! Tutup hari, lalu tidur sebelum ${fmt(sM)}.`, nx:tmr, pd:pend(D, sT), loud: mode === 's'});
+    if (mode === 'a') out.push({k:'a', at:at(D.date, sT), d:D.date, sid:'', ti:'Waktunya tidur', tm:fmt(sT), q:`Tutup hari, lalu tidur sebelum ${fmt(sM)}.`});
+    if (sM > sT) out.push({k:'e', at:at(D.date, sM), d:D.date, sid:'', ti:'Batas tidur', tm:fmt(sM), q:'Kabut Begadang sudah masuk benteng! Matikan layar dan tidur sekarang.', nx:tmr, pd:pend(D, sM), loud: mode === 's'});
+    D = D2;
+  }
+  return out.sort((x, y) => x.at - y.at);
+}
+function nfSoon(ms) { if (!NB || NF.ok === false) return; clearTimeout(NF.t); NF.t = setTimeout(() => nfSync(false), ms ?? 700); }
+async function nfSync(force) {
+  if (!NB || NF.ok !== true || !S.ready) return;
+  const N = ntSet();
+  try {
+    if (!N.on) { if (force || NF.last !== 'off') { const r = await NB('clear'); if (r && typeof r === 'object') NF.info = {...(NF.info || {}), ...r}; NF.last = 'off'; } return; }
+    const all = nfItems(NF_DAYS), now = Date.now();
+    let cur = null;
+    for (const it of all) if (it.at <= now && (it.k === 's' || it.k === 'g' || it.k === 'e')) cur = it;
+    const items = all.filter(it => it.at > now - 60000 || it === cur), body = JSON.stringify(items) + '|' + (N.pin ? 1 : 0);
+    if (!force && body === NF.last) return;
+    const r = await NB('schedule', {items, pin: !!N.pin});
+    NF.last = body;
+    if (r && typeof r === 'object') NF.info = {...(NF.info || {}), ...r};
+  } catch (e) { NF.err = String((e && e.message) || e); }
+}
+async function nfInfo() {
+  if (!NB) return;
+  try { NF.info = await NB('info'); NF.ok = true; } catch (e) { if (NF.ok !== true) NF.ok = false; }
+}
+// Tanda ✓ yang ditekan di notifikasi diterapkan ke catatan hari itu.
+async function nfConsume() {
+  if (!NB || NF.ok !== true || !S.ready || NF.busy) return;
+  NF.busy = true;
+  let r = null;
+  try { r = await NB('consume'); } catch (e) { r = null; }
+  NF.busy = false;
+  let ch = false;
+  for (const a of (r && Array.isArray(r.acts) ? r.acts : [])) {
+    if (!a || a.t !== 'ok' || !/^\d{4}-\d\d-\d\d$/.test(String(a.d || '')) || !a.sid || a.d > S.today) continue;
+    const d = mkDay(a.d), cur = d.s[a.sid] || {};
+    if (cur.st) continue;
+    d.s[a.sid] = {...cur, st:'ok', at: +a.at || Date.now(), via:'notif'};
+    saveDay(a.d); ch = true;
+  }
+  if (r && r.open) { S.tab = 'peta'; S.sel = S.today; S.sheet = null; ch = true; }
+  if (ch) render();
+}
+async function nfInit() {
+  if (!NB) return;
+  for (let i = 0; i < 40 && !S.ready; i++) await new Promise(r => setTimeout(r, 250));
+  await nfInfo();
+  if (NF.ok) { await nfConsume(); await nfSync(true); }
+  render();
+}
+async function nfResume() {
+  if (!NB || NF.ok !== true) return;
+  await nfInfo();
+  await nfConsume();
+  nfSoon(300);
+  if (S.tab === 'atur') render();
+}
+async function nfAsk() {
+  if (!NB || NF.ok !== true) return;
+  if (NF.asked && NF.info && !NF.info.notif) { nfOpen('notif'); return; }
+  NF.asked = true;
+  try { const r = await NB('requestNotif'); if (r && typeof r === 'object') NF.info = {...(NF.info || {}), ...r}; } catch (e) {}
+  if (NF.info && NF.info.notif) {
+    const N = ntSet();
+    if (!N.on) { N.on = true; S.cfg.set.nt = N; saveCfg(); }
+    await nfSync(true);
+    NF.msg = 'Notifikasi aktif. Cek panel notifikasi HP-mu.';
+  } else NF.msg = 'Izin notifikasi belum diberikan. Ketuk “Izinkan” sekali lagi untuk membuka pengaturan notifikasi HP.';
+  NF.msgAt = Date.now(); render();
+}
+function nfOpen(w) { if (NB && NF.ok === true) NB('openSettings', {w}).catch(() => {}); }
+async function nfTest(k) {
+  if (!NB || NF.ok !== true) return;
+  if (NF.info && !NF.info.notif) { await nfAsk(); if (!NF.info || !NF.info.notif) return; }
+  try {
+    await NB('test', {k, sec:10});
+    NF.msg = k === 'alarm' ? 'Alarm tes akan berbunyi sekitar 10 detik lagi. Coba kunci layar sekarang.' : 'Notifikasi tes dikirim. Kalau tidak muncul atau tidak berbunyi, cek pengaturan notifikasi HP.';
+  } catch (e) { NF.msg = 'Tes gagal: ' + ((e && e.message) || e); }
+  NF.msgAt = Date.now(); render();
+}
+function ntPut(patch) { S.cfg.set.nt = {...ntSet(), ...patch}; saveCfg(); render(); }
+function ntRm(id, v) {
+  if (!['s','q','a'].includes(v)) return;
+  const N = ntSet(); N.rm[id] = v; S.cfg.set.nt = N; saveCfg();
+  if (v === 'a' && NF.info && NF.info.sdk >= 34 && NF.info.fsi === false) { NF.msg = 'Supaya alarm muncul di layar penuh saat HP terkunci, izinkan “Alarm layar penuh” di Atur → Notifikasi & alarm.'; NF.msgAt = Date.now(); }
+  render();
+  if (NF.info && !NF.info.notif) nfAsk();
+}
+function nfBanner(wrap) {
+  if (!NB || NF.ok !== true || !NF.info || NF.info.notif || !ntSet().on) return '';
+  const h = '<div class="nfb"><div><b>🔔 Nyalakan notifikasi</b>Biar Pelita bisa mengingatkan langkahmu.</div><button class="btn pri" data-a="ntask">Nyalakan</button></div>';
+  return wrap ? `<section class="nfbw"><div class="wrap">${h}</div></section>` : h;
+}
+function nfRow(s) {
+  if (!NB || NF.ok !== true || !ntSet().on) return '';
+  const v = rmOf(s);
+  return `<div class="nfr"><span class="lab">${s.rule === 'sleep' ? 'Pengingat waktunya tidur' : 'Pengingat langkah ini'}</span><div class="seg nseg" role="group" aria-label="Pengingat">${['s','q','a'].map(k => `<button data-a="ntrm" data-id="${esc(s.id)}" data-v="${k}" aria-pressed="${v === k}">${RM[k]}</button>`).join('')}</div></div>`;
+}
+function nfAtur() {
+  if (!NB) return '';
+  let h = '<h2 class="h" id="nf">Notifikasi &amp; alarm</h2>';
+  if (NF.ok === false) return h + '<p class="mut sm">Versi aplikasi ini belum bisa mengirim notifikasi. Pasang APK terbaru dari halaman Releases.</p>';
+  if (!NF.info) return h + '<p class="mut sm">Memeriksa izin…</p>';
+  const N = ntSet(), i = NF.info, dis = N.on ? '' : ' disabled';
+  h += '<p class="mut sm">Panel di notifikasi HP menunjukkan langkah sekarang, yang berikutnya, dan yang belum ditandai. Kamu bisa centang ✓ langsung dari notifikasi.</p>';
+  if (NF.msg && Date.now() - NF.msgAt < 20000) h += `<p class="note">${esc(NF.msg)}</p>`;
+  const row = (ok, label, okT, badT, btn) => `<li class="${ok ? 'ok' : 'bad'}"><span>${label}</span><b>${ok ? okT : badT}</b>${ok ? '' : btn}</li>`;
+  h += '<ul class="nfs">'
+    + row(i.notif, 'Izin notifikasi', '✓ aktif', 'mati', '<button class="btn" data-a="ntask">Izinkan</button>')
+    + row(i.exact !== false, 'Notifikasi tepat waktu', '✓ aktif', 'bisa telat', '<button class="btn" data-a="ntopen" data-w="exact">Atur</button>')
+    + row(i.battery !== false, 'Baterai', '✓ tidak dibatasi', 'dibatasi', '<button class="btn" data-a="ntopen" data-w="battery">Atur</button>')
+    + (i.sdk >= 34 ? row(i.fsi !== false, 'Alarm layar penuh', '✓ aktif', 'mati', '<button class="btn" data-a="ntopen" data-w="fsi">Izinkan</button>') : '')
+    + '</ul>';
+  h += `<div class="chk"><label><input type="checkbox" data-a="nton"${N.on ? ' checked' : ''}> Notifikasi langkah aktif</label><label><input type="checkbox" data-a="ntpin"${N.pin ? ' checked' : ''}${dis}> Tetap di panel notifikasi (seperti widget)</label></div>`;
+  h += `<label class="lab" for="ntpre">Ingatkan sebelum langkah mulai</label><select id="ntpre" data-a="ntpre"${dis}>${[0, 5, 10, 15].map(m => `<option value="${m}"${+N.pre === m ? ' selected' : ''}>${m ? m + ' menit sebelumnya' : 'Tidak usah'}</option>`).join('')}</select>`;
+  h += '<p class="lab">Pengingat tiap langkah</p><p class="mut sm">Bunyi: notifikasi berbunyi saat langkah mulai. Diam: panel berubah tanpa bunyi. Alarm: berdering sampai kamu matikan, cocok untuk langkah bangun.</p><ul class="nfl">';
+  const pt = times(S.today), list = S.cfg.steps.filter(s => s.rule !== 'sleep').concat(S.cfg.steps.filter(s => s.rule === 'sleep'));
+  for (const s of list) {
+    const sl = s.rule === 'sleep', t = sl ? fmt(hm(S.cfg.set.sleepT) ?? 1260) : (s.lbl || fmt(stepMin(s, pt))), v = rmOf(s, N);
+    h += `<li><span class="n">${esc(t)}</span><span class="t">${esc(sl ? 'Waktunya tidur' : (s.ti || 'Langkah'))}</span><div class="seg nseg" role="group" aria-label="Pengingat ${esc(s.ti || '')}">${['s','q','a'].map(k => `<button data-a="ntrm" data-id="${esc(s.id)}" data-v="${k}" aria-pressed="${v === k}"${dis}>${RM[k]}</button>`).join('')}</div></li>`;
+  }
+  h += '</ul><div class="acts sm"><button class="btn" data-a="nttest" data-k="panel">Tes notifikasi</button><button class="btn" data-a="nttest" data-k="alarm">Tes alarm (10 detik)</button></div>';
+  h += '<p class="mut sm">Notifikasi telat atau tidak muncul? Di HP Realme/Oppo: buka Pengaturan → Aplikasi → Ideal Day, nyalakan Mulai otomatis, lalu di Penggunaan baterai izinkan aktivitas latar belakang. Kunci juga Ideal Day di layar aplikasi terbaru supaya tidak ditutup otomatis. Buka aplikasi minimal sekali dalam 10 hari supaya jadwalnya tetap terisi.</p>';
+  return h;
+}
+
 // Aksi
 function setStatus(id, v, hero, sheet) {
   if (!S.ready) return;
@@ -863,7 +1072,7 @@ function saveDraft() {
   const n = (+S.cfg.v || 1) + 1, now = Date.now(), steps = S.draft.map(s => ({...s, ti: String(s.ti || '').trim() || 'Langkah'}));
   if (!S.vers[+S.cfg.v || 1]) { const v0 = {v: +S.cfg.v || 1, at: S.cfg.at || now, why: (+S.cfg.v || 1) === 1 ? 'Versi awal' : '', steps: clone(S.cfg.steps)}; S.vers[v0.v] = v0; put('app/cfg/vers/v' + v0.v, v0); }
   const vd = {v:n, at:now, why:S.why.trim(), steps}; S.vers[n] = vd; put('app/cfg/vers/v' + n, vd);
-  S.cfg = {...S.cfg, v:n, steps:clone(steps), at:now}; put('app/cfg', S.cfg);
+  S.cfg = {...S.cfg, v:n, steps:clone(steps), at:now}; put('app/cfg', S.cfg); nfSoon();
   S.draft = null; S.why = ''; S.edOpen = {};
   S.flash = `Tersimpan sebagai v${n}.`; S.flashAt = Date.now();
   render(); window.scrollTo(0, 0);
@@ -910,6 +1119,10 @@ document.addEventListener('click', e => {
   else if (a === 'edel') { const arr = ensureDraft(), i = arr.findIndex(s => s.id === id); if (i >= 0) { arr.splice(i, 1); render(); } }
   else if (a === 'dcancel') { S.draft = null; S.why = ''; S.edOpen = {}; render(); }
   else if (a === 'dsave') saveDraft();
+  else if (a === 'ntask') nfAsk();
+  else if (a === 'ntopen') nfOpen(b.dataset.w);
+  else if (a === 'ntrm') ntRm(id, b.dataset.v);
+  else if (a === 'nttest') nfTest(b.dataset.k);
   else if (a === 'vuse') { const v = S.vers[b.dataset.v]; if (v && Array.isArray(v.steps)) { S.draft = clone(v.steps); S.why = 'Kembali ke v' + v.v; S.scrollTo = 'draft'; render(); } }
 });
 document.addEventListener('input', e => {
@@ -936,15 +1149,19 @@ document.addEventListener('change', e => {
   else if (a === 'ec') { const s = dStep(id); if (s) { if (el.checked) s[el.dataset.f] = true; else delete s[el.dataset.f]; } render(); }
   else if (a === 'scity') { const set = S.cfg.set; if (el.value === '__') set.city = 'Lainnya'; else { const c = CITIES.find(c => c[0] === el.value); if (c) { set.city = c[0]; set.lat = c[1]; set.lng = c[2]; } } saveCfg(); render(); }
   else if (a === 'sf') setField(el.dataset.f, el.value);
+  else if (a === 'nton') ntPut({on: el.checked});
+  else if (a === 'ntpin') ntPut({pin: el.checked});
+  else if (a === 'ntpre') ntPut({pre: parseInt(el.value, 10) || 0});
 });
 document.addEventListener('focusout', () => setTimeout(() => { if (S.pend && !typing()) render(); }, 80));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.sheet) { S.sheet = null; render(); } });
 let rz = 0; window.addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(layoutMap); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(true); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(true); nfResume(); } });
+document.addEventListener('idealresume', () => nfResume());
 
 function tick(force) {
   const t = ymd(new Date());
-  if (t !== S.today) { const was = S.sel === S.today; S.today = t; if (was) S.sel = t; render(); return; }
+  if (t !== S.today) { const was = S.sel === S.today; S.today = t; if (was) S.sel = t; render(); nfSoon(); return; }
   if (S.sel !== S.today) { if (force) render(); return; }
   if (S.tab === 'peta') { if (!S.sheet || force) render(); return; }
   if (S.tab !== 'hari') { if (force) render(); return; }
@@ -989,7 +1206,7 @@ const start = data => {
     if (Array.isArray(data.draft)) S.draft = data.draft;
     if (typeof data.why === 'string') S.why = data.why;
   }
-  render(); connect();
+  render(); connect(); nfInit();
 };
 if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
 }
